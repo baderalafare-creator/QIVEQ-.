@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#09090b">
+<title>QIVEX | تسجيل الدخول</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" href="qivex-logo.png">
+<style>
+:root{--bg:#09090b;--surface:#111113;--border:#27272a;--text:#fafafa;--muted:#a1a1aa;--accent:#4f46e5;--success:#22c55e;--error:#f87171}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Tajawal',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+button,input{font:inherit}button,a{-webkit-tap-highlight-color:transparent}button{cursor:pointer;color:inherit}a{color:inherit;text-decoration:none}
+.layout{display:grid;grid-template-columns:1fr 1fr;min-height:100vh}
+.auth-side{display:flex;flex-direction:column;padding:32px 7%}
+.brand{display:inline-flex;align-items:center;gap:10px;align-self:flex-start;direction:ltr}
+.logo{width:42px;height:42px;display:grid;place-items:center;border-radius:12px;background:linear-gradient(135deg,#818cf8,#4f46e5);font-size:30px;font-weight:900}
+.brand-name{font-size:26px;font-weight:900;letter-spacing:-1px}
+.auth-content{width:100%;max-width:420px;margin:auto;padding:45px 0}
+.back{display:inline-flex;align-items:center;gap:8px;color:var(--muted);font-size:14px;margin-bottom:24px;transition:color .2s}
+.back:hover{color:white}
+h1{font-size:clamp(30px,3.5vw,44px);font-weight:900;line-height:1.3;letter-spacing:-1px}
+.subtitle{color:var(--muted);font-size:16px;line-height:1.7;margin-top:8px}
+.switcher{display:flex;padding:5px;background:var(--surface);border:1px solid var(--border);border-radius:12px;margin:25px 0;gap:5px}
+.switcher button{flex:1;border:none;background:transparent;padding:11px 5px;color:var(--muted);border-radius:8px;font-weight:700;transition:.2s}
+.switcher button.active{background:#27272a;color:white;box-shadow:0 2px 5px #0004}
+.saved-accounts{margin:0 0 22px;padding:14px;background:#111113;border:1px solid var(--border);border-radius:12px}
+.saved-accounts h2{font-size:14px;margin:0 0 10px}
+.saved-accounts-list{display:grid;gap:7px}
+.saved-account-row{display:flex;align-items:center;gap:5px}
+.saved-account-select{display:flex;align-items:center;gap:10px;flex:1;min-width:0;padding:8px 10px;text-align:right;background:#18181b;border:1px solid #27272a;border-radius:9px}
+.saved-account-select:hover{border-color:#6366f1;background:#202025}
+.saved-account-avatar{width:36px;height:36px;flex:none;border-radius:50%;object-fit:cover;background:#27272a}
+.saved-account-meta{display:grid;min-width:0;flex:1}
+.saved-account-meta strong,.saved-account-meta small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.saved-account-meta strong{font-size:13px}
+.saved-account-meta small{font-size:11px;color:var(--muted);direction:ltr;text-align:right}
+.saved-account-remove{width:30px;height:30px;flex:none;border:0;border-radius:7px;background:transparent;color:#a1a1aa;font-size:18px}
+.saved-account-remove:hover{background:#3f1117;color:#fca5a5}
+.saved-account-other{margin-top:9px;width:100%;padding:9px;border:1px dashed #3f3f46;border-radius:8px;background:transparent;color:#c4c4cc;font-size:12px}
+.saved-account-other:hover{border-color:#818cf8;color:white}
+.saved-security-note{margin-top:8px;color:#71717a;font-size:11px;line-height:1.6}
+.field{margin-bottom:17px}
+.field label{display:block;font-size:14px;font-weight:700;margin-bottom:8px}
+.input-wrap{position:relative}
+.field input{width:100%;height:49px;border:1px solid var(--border);background:var(--surface);border-radius:10px;color:white;padding:0 15px;outline:none;transition:border-color .2s,box-shadow .2s}
+.field input:focus{border-color:#818cf8;box-shadow:0 0 0 3px #4f46e526}
+.field input::placeholder{color:#71717a}
+.password-input{padding-left:70px!important}
+.show-password{position:absolute;left:10px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--muted);font-size:13px}
+.submit{width:100%;min-height:50px;border:1px solid #6366f1;background:var(--accent);border-radius:10px;font-weight:800;font-size:17px;transition:background .2s,transform .2s}
+.submit:hover{background:#4338ca;transform:translateY(-1px)}
+.submit:disabled{opacity:.65;cursor:wait}
+.divider{display:flex;align-items:center;gap:12px;margin:22px 0;color:var(--muted);font-size:13px}
+.divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--border)}
+.socials{display:grid;grid-template-columns:1fr 1fr;gap:12px;direction:ltr}
+.social{display:flex;align-items:center;justify-content:center;gap:10px;height:46px;border:1px solid var(--border);background:var(--surface);border-radius:10px;font-weight:700;transition:background .2s}
+.social:hover{background:#202024}
+.social svg{display:block;width:23px;height:23px;flex:0 0 23px}
+.social .google-icon{width:22px;height:22px}
+.social .github-icon{width:23px;height:23px;color:#fff}
+.notice{display:none;padding:13px 15px;border-radius:10px;margin-bottom:18px;font-size:14px;line-height:1.6}
+.notice.success{display:block;color:#86efac;background:#052e16;border:1px solid #166534}
+.notice.error{display:block;color:#fca5a5;background:#3f1117;border:1px solid #7f1d1d}
+.demo-note{text-align:center;color:#71717a;font-size:12px;margin-top:18px}
+.auth-footer{text-align:center;color:var(--muted);font-size:13px}
+.showcase{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;padding:48px;direction:ltr;background:#101014;border-right:1px solid var(--border);isolation:isolate}
+.showcase::before{content:"";position:absolute;inset:0;z-index:-2;background-image:linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px);background-size:48px 48px}
+.showcase::after{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 50% 35%,#4f46e51a,transparent 65%)}
+.release{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;padding:7px 13px;border:1px solid #36363f;border-radius:30px;background:#18181bcc;font-size:12px;letter-spacing:1px;color:#d4d4d8}
+.release-dot{width:7px;height:7px;background:#818cf8;border-radius:50%}
+.art{display:grid;place-items:center;position:relative;min-height:260px;margin:30px 0}
+.art svg{width:min(100%,340px);height:auto;filter:drop-shadow(0 20px 40px #0008)}
+.showcase-copy{direction:rtl;text-align:right;max-width:480px}
+.showcase-copy h2{font-size:clamp(30px,3.5vw,48px);font-weight:900;line-height:1.35;letter-spacing:-1px}
+.showcase-copy p{font-size:18px;color:var(--muted);line-height:1.8;margin-top:15px}
+.showcase-bottom{border-top:1px solid var(--border);padding-top:20px;margin-top:30px;color:var(--muted);font-size:13px;display:flex;justify-content:space-between}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid #818cf8;outline-offset:3px}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.showcase{display:none}.auth-side{min-height:100vh;padding:24px 6%}}
+@media(max-width:480px){.auth-content{padding:35px 0}.socials{gap:8px}.switcher button{font-size:14px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main class="layout">
+<section class="auth-side">
+<a href="index.html" class="brand"><span class="logo">Q</span><span class="brand-name">QIVEX</span></a>
+<div class="auth-content">
+<a href="index.html" class="back"><span>→</span> العودة للرئيسية</a>
+<section class="saved-accounts" id="savedAccountsPanel" hidden aria-labelledby="savedAccountsTitle">
+<h2 id="savedAccountsTitle">الحسابات المحفوظة على هذا الجهاز</h2>
+<div class="saved-accounts-list" id="savedAccountsList"></div>
+<button type="button" class="saved-account-other" id="useAnotherAccount">تسجيل الدخول بحساب آخر / إنشاء حساب جديد</button>
+<p class="saved-security-note">لأمانك، لا نخزن كلمات المرور أو رموز الدخول؛ قد يتطلب الحساب إعادة التحقق.</p>
+</section>
+<h1 id="authTitle">تسجيل الدخول</h1>
+<p class="subtitle" id="authSubtitle">أهلاً بعودتك إلى عالم QIVEX.</p>
+<div class="switcher" aria-label="وضع الحساب">
+<button type="button" id="loginTab" class="active" aria-pressed="true">تسجيل الدخول</button>
+<button type="button" id="registerTab" aria-pressed="false">إنشاء حساب جديد</button>
+</div>
+<div id="notice" class="notice" role="status" aria-live="polite"></div>
+<form id="authForm">
+<div class="field" id="usernameField" hidden>
+<label for="username">اسم العرض الأولي</label>
+<input type="text" id="username" name="username" value="." readonly aria-describedby="defaultNameNote">
+<small id="defaultNameNote" style="color:#a1a1aa;font-size:12px">يمكنك تغييره لاحقاً من إعدادات الملف الشخصي.</small>
+</div>
+<div class="field">
+<label for="email">البريد الإلكتروني</label>
+<input type="email" id="email" name="email" placeholder="you@example.com" autocomplete="email" dir="ltr" required>
+</div>
+<div class="field">
+<label for="password">كلمة المرور</label>
+<div class="input-wrap">
+<input type="password" id="password" name="password" class="password-input" placeholder="أدخل كلمة المرور" autocomplete="current-password" minlength="8" required>
+<button type="button" class="show-password" id="togglePassword" aria-label="إظهار كلمة المرور">إظهار</button>
+</div>
+</div>
+<button type="submit" class="submit" id="submitBtn">تسجيل الدخول</button>
+</form>
+<div class="divider">أو المتابعة باستخدام</div>
+<div class="socials">
+<button type="button" class="social" id="googleBtn">
+<svg class="google-icon" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<path fill="#4285F4" d="M43.6 24.5c0-1.5-.1-2.6-.4-3.8H24v7.2h11.2c-.5 2.7-2 5-4.3 6.5v5.4h6.9c4-3.7 5.8-9 5.8-15.3z"/>
+<path fill="#34A853" d="M24 44c5.6 0 10.3-1.8 13.8-5l-6.9-5.4c-1.8 1.2-4.1 2-6.9 2-5.4 0-10-3.7-11.7-8.6H5.2v5.6C8.7 39.4 15.8 44 24 44z"/>
+<path fill="#FBBC05" d="M12.3 27c-.4-1.2-.7-2.5-.7-3.8s.3-2.6.7-3.8v-5.6H5.2C3.8 16.6 3 19.8 3 23.2s.8 6.6 2.2 9.4z"/>
+<path fill="#EA4335" d="M24 10.8c3.1 0 5.9 1.1 8.1 3.2l6.1-6.1C34.3 4.2 29.6 2.4 24 2.4c-8.2 0-15.3 4.6-18.8 11.4l7.1 5.6c1.7-4.9 6.3-8.6 11.7-8.6z"/>
+</svg>
+Google
+</button>
+<button type="button" class="social" id="githubBtn">
+<svg class="github-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor" aria-hidden="true" focusable="false">
+<path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.387.6.11.82-.26.82-.577v-2.234c-3.338.726-4.043-1.416-4.043-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.09-.745.083-.73.083-.73 1.205.085 1.84 1.237 1.84 1.237 1.07 1.835 2.807 1.305 3.492.998.108-.776.418-1.305.762-1.605-2.665-.304-5.467-1.334-5.467-5.93 0-1.31.468-2.38 1.235-3.22-.124-.303-.535-1.523.117-3.176 0 0 1.008-.322 3.3 1.23a11.49 11.49 0 0 1 6.004 0c2.29-1.552 3.297-1.23 3.297-1.23.653 1.653.243 2.873.12 3.176.77.84 1.232 1.91 1.232 3.22 0 4.61-2.807 5.624-5.48 5.921.43.37.814 1.102.814 2.222v3.293c0 .32.216.694.825.576A12.005 12.005 0 0 0 24 12.297c0-6.627-5.373-12-12-12z"/>
+</svg>
+GitHub
+</button>
+</div>
+<p class="demo-note">تسجيل آمن عبر Firebase Authentication</p>
+</div>
+<footer class="auth-footer">© 2026 QIVEX Corporation</footer>
+</section>
+<aside class="showcase">
+<div class="release"><span class="release-dot"></span> QIVEX / RELEASE 1.0</div>
+<div class="art">
+<svg viewBox="0 0 320 320" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="qGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+<stop offset="0%" stop-color="#a5b4fc"/><stop offset="50%" stop-color="#6366f1"/><stop offset="100%" stop-color="#4338ca"/>
+</linearGradient>
+<linearGradient id="frame" x1="0%" y1="0%" x2="100%" y2="100%">
+<stop offset="0%" stop-color="#343442"/><stop offset="100%" stop-color="#18181b"/>
+</linearGradient>
+</defs>
+<rect x="20" y="20" width="280" height="280" rx="60" fill="url(#frame)" stroke="#454550" stroke-width="1"/>
+<rect x="34" y="34" width="252" height="252" rx="48" fill="#111113" stroke="#27272a"/>
+<circle cx="151" cy="149" r="67" fill="none" stroke="url(#qGradient)" stroke-width="25"/>
+<path d="M181 180 L225 224" stroke="url(#qGradient)" stroke-width="26" stroke-linecap="round"/>
+</svg>
+</div>
+<div class="showcase-copy">
+<h2>مجتمع واحد.<br>إمكانيات بلا حدود.</h2>
+<p>QIVEX مساحة تجمع اللاعبين والمبرمجين وصناع المحتوى، بتجربة خفيفة وواجهة مصممة للسرعة والبساطة.</p>
+</div>
+<div class="showcase-bottom"><span>QIVEX Corporation</span><span>2026</span></div>
+</aside>
+</main>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import {
+getAuth, GoogleAuthProvider, GithubAuthProvider, signInWithPopup,
+createUserWithEmailAndPassword, signInWithEmailAndPassword,
+updateProfile, onAuthStateChanged, setPersistence, browserLocalPersistence,
+getAdditionalUserInfo, signOut
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+
+const firebaseConfig = {
+apiKey: "AIzaSyCE0UgZsF6RJPhqy7Woc-pfOS3kKRNOG_0",
+authDomain: "qivex-32255.firebaseapp.com",
+projectId: "qivex-32255",
+storageBucket: "qivex-32255.firebasestorage.app",
+messagingSenderId: "602064709374",
+appId: "1:602064709374:web:e40c35e4fcb9bfd7a3e7af",
+measurementId: "G-ZF6GBMP2X9"
+};
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const authPersistence = setPersistence(auth, browserLocalPersistence);
+const SAVED_ACCOUNTS_KEY = "qivex_saved_accounts";
+const DEFAULT_AVATAR = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><circle cx="64" cy="64" r="64" fill="#27272a"/><circle cx="64" cy="45" r="22" fill="#71717a"/><path d="M22 112c3-24 19-38 42-38s39 14 42 38" fill="#71717a"/></svg>');
+
+const loginTab = document.getElementById("loginTab");
+const registerTab = document.getElementById("registerTab");
+const authForm = document.getElementById("authForm");
+const authTitle = document.getElementById("authTitle");
+const authSubtitle = document.getElementById("authSubtitle");
+const usernameField = document.getElementById("usernameField");
+const usernameInput = document.getElementById("username");
+const emailInput = document.getElementById("email");
+const passwordInput = document.getElementById("password");
+const submitBtn = document.getElementById("submitBtn");
+const notice = document.getElementById("notice");
+const togglePassword = document.getElementById("togglePassword");
+const googleBtn = document.getElementById("googleBtn");
+const githubBtn = document.getElementById("githubBtn");
+const savedAccountsPanel = document.getElementById("savedAccountsPanel");
+const savedAccountsList = document.getElementById("savedAccountsList");
+const useAnotherAccountBtn = document.getElementById("useAnotherAccount");
+
+let mode = "login";
+let redirecting = false;
+let authFlowInProgress = false;
+
+function showNotice(message, type = "error") {
+notice.className = `notice ${type}`;
+notice.textContent = message;
+}
+function readSavedAccounts() {
+try {
+const saved = JSON.parse(localStorage.getItem(SAVED_ACCOUNTS_KEY) || "[]");
+return Array.isArray(saved) ? saved.filter(account => account && typeof account.uid === "string" && typeof account.email === "string") : [];
+} catch (error) {
+console.warn("تعذر قراءة الحسابات المحفوظة:", error);
+return [];
+}
+}
+function rememberSavedAccount(user) {
+try {
+const previous = readSavedAccounts().find(account => account.uid === user.uid);
+const accounts = readSavedAccounts().filter(account => account.uid !== user.uid);
+accounts.unshift({
+uid: user.uid,
+email: user.email || "",
+displayName: user.displayName || previous?.displayName || "",
+photoURL: previous?.photoURL || user.photoURL || "",
+providerIds: (user.providerData || []).map(provider => provider.providerId)
+});
+localStorage.setItem(SAVED_ACCOUNTS_KEY, JSON.stringify(accounts));
+renderSavedAccounts();
+} catch (error) {
+console.warn("تعذر حفظ الحساب على هذا الجهاز:", error);
+}
+}
+function renderSavedAccounts() {
+const accounts = readSavedAccounts();
+savedAccountsPanel.hidden = accounts.length === 0;
+savedAccountsList.replaceChildren();
+accounts.forEach(account => {
+const row = document.createElement("div");
+row.className = "saved-account-row";
+const select = document.createElement("button");
+select.type = "button";
+select.className = "saved-account-select";
+const avatar = document.createElement("img");
+avatar.className = "saved-account-avatar";
+avatar.alt = "";
+avatar.src = account.photoURL || DEFAULT_AVATAR;
+const meta = document.createElement("span");
+meta.className = "saved-account-meta";
+const name = document.createElement("strong");
+name.textContent = account.displayName || account.email || "حساب QIVEX";
+const email = document.createElement("small");
+email.textContent = account.email;
+meta.append(name, email);
+select.append(avatar, meta);
+select.addEventListener("click", () => selectSavedAccount(account));
+const remove = document.createElement("button");
+remove.type = "button";
+remove.className = "saved-account-remove";
+remove.title = "إزالة الحساب المحفوظ";
+remove.setAttribute("aria-label", "إزالة " + (account.email || "الحساب") + " من الحسابات المحفوظة");
+remove.textContent = "×";
+remove.addEventListener("click", () => {
+const next = readSavedAccounts().filter(item => item.uid !== account.uid);
+try {
+localStorage.setItem(SAVED_ACCOUNTS_KEY, JSON.stringify(next));
+renderSavedAccounts();
+} catch (error) {
+console.error("تعذر إزالة الحساب المحفوظ:", error);
+showNotice("تعذر تحديث الحسابات المحفوظة في هذا المتصفح.");
+}
+});
+row.append(select, remove);
+savedAccountsList.append(row);
+});
+}
+function selectSavedAccount(account) {
+const providers = Array.isArray(account.providerIds) ? account.providerIds : [];
+if (providers.includes("google.com")) {
+const provider = new GoogleAuthProvider();
+if (account.email) provider.setCustomParameters({ login_hint: account.email });
+runSocialLogin(provider, "Google", googleBtn);
+return;
+}
+if (providers.includes("github.com")) {
+runSocialLogin(new GithubAuthProvider(), "GitHub", githubBtn);
+return;
+}
+switchMode("login");
+emailInput.value = account.email;
+passwordInput.focus();
+showNotice("أدخل كلمة مرور هذا الحساب لإكمال تسجيل الدخول.", "success");
+}
+function clearPreviousAccountData(user) {
+try {
+if (localStorage.getItem("qivex_uid") === user.uid) return;
+const keys = [];
+for (let index = 0; index < localStorage.length; index += 1) {
+const key = localStorage.key(index);
+if (key && key.startsWith("qivex_") && key !== SAVED_ACCOUNTS_KEY) keys.push(key);
+}
+keys.forEach(key => localStorage.removeItem(key));
+} catch (error) {
+console.warn("تعذر تنظيف بيانات الحساب السابق:", error);
+}
+}
+function saveUser(user) {
+const username = user.displayName || user.email?.split("@")[0] || "عضو QIVEX";
+rememberSavedAccount(user);
+try {
+localStorage.setItem("qivex_user", username);
+localStorage.setItem("qivex_photo", user.photoURL || "");
+localStorage.setItem("qivex_uid", user.uid);
+} catch (error) {
+console.warn("تعذر حفظ بيانات العرض محليًا:", error);
+}
+}
+function finishLogin(user) {
+clearPreviousAccountData(user);
+saveUser(user);
+redirecting = true;
+submitBtn.disabled = true;
+googleBtn.disabled = true;
+githubBtn.disabled = true;
+showNotice("تم تسجيل الدخول بنجاح، جارٍ فتح QIVEX...", "success");
+window.location.replace("app.html");
+}
+function switchMode(newMode) {
+if (redirecting) return;
+mode = newMode;
+const isRegister = mode === "register";
+usernameField.hidden = !isRegister;
+usernameInput.required = false;
+usernameInput.value = ".";
+loginTab.classList.toggle("active", !isRegister);
+registerTab.classList.toggle("active", isRegister);
+loginTab.setAttribute("aria-pressed", String(!isRegister));
+registerTab.setAttribute("aria-pressed", String(isRegister));
+authTitle.textContent = isRegister ? "إنشاء حساب جديد" : "تسجيل الدخول";
+authSubtitle.textContent = isRegister ? "انضم إلى مجتمع QIVEX العالمي." : "أهلاً بعودتك إلى عالم QIVEX.";
+submitBtn.textContent = isRegister ? "إنشاء الحساب" : "تسجيل الدخول";
+passwordInput.autocomplete = isRegister ? "new-password" : "current-password";
+passwordInput.value = "";
+passwordInput.type = "password";
+togglePassword.textContent = "إظهار";
+notice.className = "notice";
+notice.textContent = "";
+}
+loginTab.addEventListener("click", () => switchMode("login"));
+registerTab.addEventListener("click", () => switchMode("register"));
+togglePassword.addEventListener("click", () => {
+const visible = passwordInput.type === "password";
+passwordInput.type = visible ? "text" : "password";
+togglePassword.textContent = visible ? "إخفاء" : "إظهار";
+togglePassword.setAttribute("aria-label", visible ? "إخفاء كلمة المرور" : "إظهار كلمة المرور");
+});
+function friendlyError(error) {
+const code = error?.code || "";
+const messages = {
+"auth/weak-password": "كلمة المرور ضعيفة. استخدم 8 أحرف على الأقل.",
+"auth/invalid-email": "صيغة البريد الإلكتروني غير صحيحة.",
+"auth/user-not-found": "لا يوجد حساب بهذا البريد. تأكد من البريد أو أنشئ حسابًا جديدًا.",
+"auth/wrong-password": "كلمة المرور غير صحيحة. حاول مرة ثانية.",
+"auth/invalid-credential": "البريد أو كلمة المرور غير صحيحة.",
+"auth/email-already-in-use": "هذا البريد مسجل مسبقًا. سجّل الدخول بدل إنشاء حساب جديد.",
+"auth/popup-closed-by-user": "أغلقت نافذة تسجيل الدخول قبل إكمال العملية.",
+"auth/popup-blocked": "المتصفح منع النافذة المنبثقة. اسمح بالنوافذ المنبثقة ثم حاول مجددًا.",
+"auth/account-exists-with-different-credential": "هذا البريد مرتبط بطريقة دخول أخرى. سجّل بالطريقة الأصلية أولًا.",
+"auth/operation-not-allowed": "طريقة تسجيل الدخول غير مفعّلة في Firebase Console.",
+"auth/unauthorized-domain": "هذا النطاق غير مصرح له في Firebase. أضفه ضمن Authorized domains.",
+"auth/network-request-failed": "تعذر الاتصال. تحقق من الإنترنت وحاول مجددًا.",
+"auth/too-many-requests": "محاولات كثيرة. انتظر قليلًا ثم حاول مجددًا."
+};
+return messages[code] || "تعذر تسجيل الدخول حاليًا. تأكد من إعدادات Firebase وحاول مجددًا.";
+}
+async function runSocialLogin(provider, providerName, button) {
+if (redirecting) return;
+button.disabled = true;
+authFlowInProgress = true;
+showNotice(`جارٍ فتح تسجيل الدخول عبر ${providerName}...`, "success");
+try {
+await authPersistence;
+const result = await signInWithPopup(auth, provider);
+if (getAdditionalUserInfo(result)?.isNewUser) {
+try {
+await updateProfile(result.user, { displayName: ".", photoURL: DEFAULT_AVATAR });
+await result.user.reload();
+} catch (error) {
+await signOut(auth);
+throw error;
+}
+}
+finishLogin(result.user);
+} catch (error) {
+console.error(`${providerName} sign-in error:`, error);
+authFlowInProgress = false;
+showNotice(friendlyError(error), "error");
+button.disabled = false;
+}
+}
+googleBtn.addEventListener("click", () => runSocialLogin(new GoogleAuthProvider(), "Google", googleBtn));
+githubBtn.addEventListener("click", () => runSocialLogin(new GithubAuthProvider(), "GitHub", githubBtn));
+
+authForm.addEventListener("submit", async (event) => {
+event.preventDefault();
+if (redirecting) return;
+const email = emailInput.value.trim();
+const password = passwordInput.value;
+if (password.length < 8) {
+showNotice("كلمة المرور لازم تكون 8 أحرف على الأقل.");
+return;
+}
+submitBtn.disabled = true;
+authFlowInProgress = true;
+submitBtn.textContent = mode === "register" ? "جارٍ إنشاء الحساب..." : "جارٍ تسجيل الدخول...";
+try {
+await authPersistence;
+if (mode === "register") {
+const credential = await createUserWithEmailAndPassword(auth, email, password);
+try {
+await updateProfile(credential.user, { displayName: ".", photoURL: DEFAULT_AVATAR });
+} catch (error) {
+await signOut(auth);
+throw error;
+}
+await credential.user.reload();
+finishLogin(auth.currentUser || credential.user);
+} else {
+const credential = await signInWithEmailAndPassword(auth, email, password);
+finishLogin(credential.user);
+}
+} catch (error) {
+console.error("Email/password authentication error:", error);
+authFlowInProgress = false;
+showNotice(friendlyError(error));
+submitBtn.disabled = false;
+submitBtn.textContent = mode === "register" ? "إنشاء الحساب" : "تسجيل الدخول";
+}
+});
+useAnotherAccountBtn.addEventListener("click", () => {
+switchMode("login");
+emailInput.value = "";
+passwordInput.value = "";
+emailInput.focus();
+});
+renderSavedAccounts();
+authPersistence.then(() => {
+onAuthStateChanged(auth, (user) => {
+if (user && !redirecting && !authFlowInProgress) {
+clearPreviousAccountData(user);
+saveUser(user);
+window.location.replace("app.html");
+}
+});
+}).catch(error => {
+console.error("Firebase persistence setup error:", error);
+showNotice("تعذر تفعيل حفظ الجلسة. تحقق من إعدادات المتصفح ثم أعد المحاولة.");
+});
+const params = new URLSearchParams(window.location.search);
+if (params.get("mode") === "register") switchMode("register");
+</script>
+</body>
+</html>
