@@ -457,6 +457,7 @@ button{border:0}
 .profile-save-toast{position:fixed;right:50%;bottom:22px;z-index:320;display:block;width:max-content;max-width:calc(100vw - 24px);padding:12px 18px;border:1px solid #22c55e88;border-radius:10px;background:#14532d;color:#dcfce7;box-shadow:0 12px 36px #0008;transform:translateX(50%);opacity:0;pointer-events:none;transition:opacity .18s ease}
 .profile-save-toast.visible{opacity:1}
 .notification-toast strong,.notification-toast span{display:block}
+.notification-toast .notification-toast-count{position:absolute;top:8px;left:9px;display:inline-block;margin:0}
 .notification-toast span{margin-top:3px;color:#c4c4cc;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @keyframes toast-in{from{opacity:0;transform:translate(50%,10px)}to{opacity:1;transform:translate(50%,0)}}
 .unread-badge{min-width:20px;height:20px;margin-inline-start:auto;padding:0 6px;border-radius:10px;background:#dc2626;color:#fff;font-size:11px;font-weight:900;line-height:20px;text-align:center}
@@ -474,6 +475,8 @@ button{border:0}
 .mobile-notifications-view h2{margin:0 0 12px}
 .mobile-notification-list{display:grid;gap:8px}
 .mobile-notification-item{display:grid;gap:4px;padding:12px;border:1px solid #27272a;border-radius:9px;background:#111113;text-align:right}
+.notification-row-heading{display:flex;align-items:center;gap:8px}
+.notification-row-heading .unread-badge{margin-inline-start:0}
 .mobile-notification-item small{color:#a1a1aa}
 .call-stage{position:fixed;inset:0;z-index:250;display:none;grid-template-rows:auto 1fr auto;gap:18px;padding:24px;background:radial-gradient(ellipse at 50% 20%,#3730a344,#09090b 60%)}
 .call-stage.open{display:grid}
@@ -490,9 +493,12 @@ button{border:0}
 .call-avatar-rings .avatar{width:82px;height:82px;border:4px solid #18181b}
 .call-card h3{margin:0;font-size:15px}
 .call-card small{color:#a1a1aa}
+.call-card video{display:none;width:min(100%,640px);max-height:55vh;border-radius:10px;background:#050505}
+.call-card.sharing video{display:block}
 @keyframes voice-ring{0%{transform:scale(.82);opacity:.85}100%{transform:scale(1.25);opacity:0}}
 .call-controls{display:flex;justify-content:center;gap:12px;padding:12px}
 .call-controls button{display:grid;place-items:center;width:52px;height:52px;border:1px solid #ffffff22;border-radius:50%;background:#27272a}
+.call-controls button.active{color:#6ee7b7;border-color:#34d39988}
 .call-controls svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8}
 .call-controls .end-call{background:#dc2626}
 .verification-modal .modal{max-width:440px}
@@ -666,7 +672,7 @@ button{border:0}
 </div>
 
 <div class="mini-card" id="miniCard"></div>
-<div class="notification-toast" id="notificationToast" role="status" aria-live="polite"><strong id="notificationToastSender"></strong><span id="notificationToastText"></span></div>
+<div class="notification-toast" id="notificationToast" role="status" aria-live="polite"><strong id="notificationToastSender"></strong><span id="notificationToastCount" class="notification-toast-count unread-badge" hidden>0</span><span id="notificationToastText"></span></div>
 <nav class="mobile-bottom-nav" id="mobileBottomNav" aria-label="التنقل">
   <button type="button" id="mobileChatsTab" class="active"><svg viewBox="0 0 24 24"><path d="M4 5h16v12H8l-4 4V5Z"/><path d="M8 9h8M8 13h5"/></svg><span>المحادثات</span></button>
   <button type="button" id="mobileNotificationsTab"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"/></svg><span class="mobile-nav-label">الإشعارات<span id="mobileNotificationBadge" class="unread-badge" hidden>0</span></span></button>
@@ -676,6 +682,7 @@ button{border:0}
   <header class="call-stage-head"><div><h2 id="callStageTitle">مكالمة QIVEX</h2><span class="call-stage-status" id="callStageStatus">جارٍ الاتصال...</span></div><button class="call-stage-close" id="closeCallStageBtn" type="button" aria-label="إغلاق المكالمة">×</button></header>
   <div class="call-grid" id="callGrid"></div>
   <div class="call-controls">
+    <button id="callShareBtn" type="button" aria-label="مشاركة الشاشة" title="مشاركة الشاشة"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></svg></button>
     <button id="callMicBtn" type="button" aria-label="كتم الميكروفون" title="كتم الميكروفون"><svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/></svg></button>
     <button id="callDeafenBtn" type="button" aria-label="كتم السماعة" title="كتم السماعة"><svg viewBox="0 0 24 24"><path d="M3 14v-3a9 9 0 0 1 18 0v3M3 14h4v7H5a2 2 0 0 1-2-2v-5Zm18 0h-4v7h2a2 2 0 0 0 2-2v-5Z"/></svg></button>
     <button class="end-call" id="callEndBtn" type="button" aria-label="إنهاء المكالمة" title="إنهاء المكالمة"><svg viewBox="0 0 24 24"><path d="M3 14v-3a9 9 0 0 1 18 0v3M3 14h4v6H5a2 2 0 0 1-2-2v-4Zm18 0h-4v6h2a2 2 0 0 1 2 2v-4Z"/><path d="m4 4 16 16"/></svg></button>
@@ -690,7 +697,7 @@ button{border:0}
       <button class="active" type="button" data-settings-tab="account">حسابي</button>
       <button type="button" data-settings-tab="profile">الملف الشخصي</button>
       <button type="button" data-settings-tab="appearance">المظهر والصوت</button>
-      <button type="button" data-settings-tab="admin" id="adminSettingsTab" hidden>لوحة إدارة QIVEX</button>
+      <button type="button" data-settings-tab="admin" id="adminSettingsTab" hidden>👑 لوحة إدارة QIVEX</button>
       <button type="button" class="logout-setting" id="logoutBtn">تسجيل الخروج</button>
     </nav>
     <form class="settings-content" id="profileForm" novalidate>
@@ -750,7 +757,7 @@ button{border:0}
         <h2>لوحة إدارة QIVEX</h2>
         <div class="admin-card"><h2>طلبات التوثيق</h2><div id="verificationRequestsList" class="admin-list"></div></div>
         <div class="admin-card"><h2>منح أو سحب التوثيق يدوياً</h2><div class="admin-form"><input id="manualVerificationEmail" type="email" placeholder="بريد العضو"><button type="button" id="grantVerificationBtn" class="admin-action">منح 30 يوماً</button><button type="button" id="revokeVerificationBtn" class="admin-action">سحب التوثيق</button></div><div id="adminStatus" class="admin-status" role="status"></div></div>
-        <section class="wallet-card" id="walletPanel" hidden><h2>محفظة أرباح QIVEX</h2><div class="wallet-metrics"><div class="wallet-metric"><span>الرصيد المتاح</span><strong id="walletBalance">0.00 ر.س</strong></div><div class="wallet-metric"><span>إجمالي الأرباح</span><strong id="walletEarnings">0.00 ر.س</strong></div></div><div class="wallet-withdraw-form"><input type="number" id="walletWithdrawAmount" min="0.01" step="0.01" placeholder="مبلغ السحب"><button type="button" id="requestWalletWithdrawalBtn">سحب الأرباح</button></div><div id="walletHistory" class="wallet-history"></div><div id="walletStatus" class="admin-status" role="status"></div></section>
+        <section class="wallet-card" id="walletPanel" hidden><h2>💰 محفظة أرباح QIVEX</h2><div class="wallet-metrics"><div class="wallet-metric"><span>الرصيد المتاح</span><strong id="walletBalance">0.00 ر.س</strong></div><div class="wallet-metric"><span>إجمالي الأرباح</span><strong id="walletEarnings">0.00 ر.س</strong></div></div><div class="wallet-withdraw-form"><input type="number" id="walletWithdrawAmount" min="0.01" step="0.01" placeholder="مبلغ السحب"><button type="button" id="requestWalletWithdrawalBtn">سحب الأرباح</button></div><div id="walletHistory" class="wallet-history"></div><div id="walletStatus" class="admin-status" role="status"></div></section>
       </section>
       <button class="settings-save" id="settingsSaveBtn" type="submit">حفظ التغييرات</button>
     </form>
@@ -934,8 +941,8 @@ let viewMode = "server"; // "server" | "friends"
 let activeServerId = state.servers[0]?.id || null;
 let currentChannel = state.servers[0]?.channels?.[0]?.id || null;
 let currentUser = { uid: "guest", email: "guest@qivex.local" };
-let username = "تجربة";
-let photoURL = "";
+let username = ".";
+let photoURL = DEFAULT_AVATAR_URL;
 let unsubscribeMessages = null;
 let unsubscribeServers = null;
 let auth = null;
@@ -982,8 +989,13 @@ let callParticipantSessions = new Map();
 let callPendingSignals = new Map();
 let callPendingCandidates = new Map();
 let callAudioElements = new Map();
+let callVideoElements = new Map();
 let callAnalysers = new Map();
+let callNegotiationPending = new Set();
+let callAnsweringOffers = new Set();
 let callHeartbeatTimer = null;
+let callSignalQueue = Promise.resolve();
+let callScreenStream = null;
 
 function getActiveCallTarget() {
   try {
@@ -1553,7 +1565,7 @@ function syncTopBar() {
   document.getElementById("appShell").classList.toggle("mobile-dms-mode", viewMode === "friends" || viewMode === "dm");
   const callTarget = getActiveCallTarget();
   document.getElementById("mobileCallBtn").hidden = !callTarget;
-  document.getElementById("friendsBtn").classList.toggle("active", viewMode === "friends");
+  document.getElementById("friendsBtn").classList.toggle("active", viewMode === "friends" || viewMode === "dm");
   document.querySelector(".verified-mark").style.display = viewMode === "server" && srv?.name === "مجتمع QIVEX الرسمي" ? "grid" : "none";
   document.getElementById("friendsTabs").hidden = viewMode !== "friends";
   document.getElementById("friendsTabs").style.display = viewMode === "friends" ? "flex" : "none";
@@ -1944,13 +1956,24 @@ function renderMobileNotifications() {
       const row = document.createElement("button");
       row.type = "button";
       row.className = "mobile-notification-item";
+      const heading = document.createElement("div");
+      heading.className = "notification-row-heading";
       const name = document.createElement("strong");
       name.textContent = item.username || "عضو QIVEX";
+      const unreadCount = Number(state.unreadCounts?.[item.channel] || 0);
+      if (unreadCount) {
+        const unread = document.createElement("span");
+        unread.className = "unread-badge";
+        unread.textContent = unreadCount > 99 ? "99+" : String(unreadCount);
+        heading.append(name, unread);
+      } else {
+        heading.append(name);
+      }
       const text = document.createElement("span");
       text.textContent = item.text || "أرسل مرفقاً.";
       const time = document.createElement("small");
       time.textContent = item.channelName || "رسالة جديدة";
-      row.append(name, text, time);
+      row.append(heading, text, time);
       row.addEventListener("click", () => {
         try {
           if (item.friend) openDirectMessage(item.friend);
@@ -1981,6 +2004,10 @@ function showNotificationToast(message, conversationId) {
   try {
     const toast = document.getElementById("notificationToast");
     document.getElementById("notificationToastSender").textContent = message.username || "رسالة جديدة";
+    const counter = document.getElementById("notificationToastCount");
+    const unreadCount = Number(state.unreadCounts?.[conversationId] || 0);
+    counter.hidden = unreadCount === 0;
+    counter.textContent = unreadCount > 99 ? "99+" : String(unreadCount);
     document.getElementById("notificationToastText").textContent = message.text || "أرسل مرفقاً.";
     toast.classList.add("visible");
     toast.onclick = () => {
@@ -2117,7 +2144,8 @@ async function handleInvite(user) {
 async function loadFriends(user) {
   try {
     const profileSnap = await getDoc(doc(db, "profiles", user.uid));
-    const ids = profileSnap.exists() && Array.isArray(profileSnap.data().friends) ? profileSnap.data().friends : [];
+    const storedIds = profileSnap.exists() && Array.isArray(profileSnap.data().friends) ? profileSnap.data().friends : [];
+    const ids = [...new Set(storedIds)].filter(uid => typeof uid === "string" && uid !== user.uid);
     const friends = await Promise.all(ids.map(async uid => {
       const friendSnap = await getDoc(doc(db, "profiles", uid));
       if (!friendSnap.exists()) return null;
@@ -2547,7 +2575,13 @@ function renderCallParticipant(uid, name, avatarUrl, local = false) {
       const title = document.createElement("h3");
       const status = document.createElement("small");
       status.textContent = local ? "أنت" : "متصل";
-      card.append(rings, title, status);
+      const video = document.createElement("video");
+      video.autoplay = true;
+      video.playsInline = true;
+      video.muted = true;
+      video.setAttribute("aria-label", "مشاركة الشاشة");
+      callVideoElements.set(uid, video);
+      card.append(rings, title, status, video);
       if (!local) {
         const audio = document.createElement("audio");
         audio.autoplay = true;
@@ -2623,6 +2657,24 @@ async function sendCallSignal(uid, sessionId, type, details) {
   }
 }
 
+async function renegotiateCallPeer(uid, peer) {
+  try {
+    if (!callRoomId || !peer || peer.signalingState === "closed") return;
+    if (peer.signalingState !== "stable") {
+      callNegotiationPending.add(uid);
+      return;
+    }
+    const sessionId = callParticipantSessions.get(uid)?.sessionId;
+    if (!sessionId) return;
+    callNegotiationPending.delete(uid);
+    const offer = await peer.createOffer();
+    await peer.setLocalDescription(offer);
+    await sendCallSignal(uid, sessionId, "offer", { description: peer.localDescription.toJSON() });
+  } catch (error) {
+    console.error("WebRTC renegotiation error:", error);
+  }
+}
+
 function createCallPeer(uid, sessionId) {
   try {
     const peer = new RTCPeerConnection({
@@ -2630,6 +2682,7 @@ function createCallPeer(uid, sessionId) {
     });
     callPeers.set(uid, peer);
     callLocalStream.getTracks().forEach(track => peer.addTrack(track, callLocalStream));
+    callScreenStream?.getVideoTracks().forEach(track => peer.addTrack(track, callScreenStream));
     peer.onicecandidate = event => {
       if (!event.candidate) return;
       sendCallSignal(uid, sessionId, "candidate", { candidate: event.candidate.toJSON() })
@@ -2639,14 +2692,27 @@ function createCallPeer(uid, sessionId) {
       try {
         const stream = event.streams[0] || new MediaStream([event.track]);
         const participant = callParticipantSessions.get(uid)?.profile || {};
-        renderCallParticipant(uid, participant.username, participant.photoURL);
-        const audio = callAudioElements.get(uid);
-        if (audio) {
-          audio.srcObject = stream;
-          audio.muted = callDeafened;
-          audio.play().catch(error => console.error("Remote audio playback error:", error));
+        const card = renderCallParticipant(uid, participant.username, participant.photoURL);
+        if (event.track.kind === "video") {
+          const video = callVideoElements.get(uid);
+          if (video) {
+            video.srcObject = stream;
+            card?.classList.add("sharing");
+            video.play().catch(error => console.error("Remote screen playback error:", error));
+            event.track.addEventListener("ended", () => {
+              video.srcObject = null;
+              card?.classList.remove("sharing");
+            }, { once: true });
+          }
+        } else {
+          const audio = callAudioElements.get(uid);
+          if (audio) {
+            audio.srcObject = stream;
+            audio.muted = callDeafened;
+            audio.play().catch(error => console.error("Remote audio playback error:", error));
+          }
+          monitorCallStream(uid, stream);
         }
-        monitorCallStream(uid, stream);
       } catch (error) {
         console.error("Remote audio setup error:", error);
       }
@@ -2658,6 +2724,19 @@ function createCallPeer(uid, sessionId) {
         }
       } catch (error) {
         console.error("Call connection status error:", error);
+      }
+    };
+    peer.onsignalingstatechange = () => {
+      try {
+        if (
+          peer.signalingState === "stable" &&
+          callNegotiationPending.has(uid) &&
+          !callAnsweringOffers.has(uid)
+        ) {
+          renegotiateCallPeer(uid, peer).catch(error => console.error("Queued renegotiation error:", error));
+        }
+      } catch (error) {
+        console.error("Call negotiation state error:", error);
       }
     };
     return peer;
@@ -2681,15 +2760,32 @@ async function handleCallSignal(signal) {
     let peer = callPeers.get(signal.from);
     if (signal.type === "offer") {
       if (!peer) peer = createCallPeer(signal.from, signal.fromSessionId);
-      if (peer.remoteDescription) return;
-      await peer.setRemoteDescription(new RTCSessionDescription(signal.description));
-      const candidates = callPendingCandidates.get(signal.from) || [];
-      for (const candidate of candidates) await peer.addIceCandidate(new RTCIceCandidate(candidate));
-      callPendingCandidates.delete(signal.from);
-      const answer = await peer.createAnswer();
-      await peer.setLocalDescription(answer);
-      await sendCallSignal(signal.from, signal.fromSessionId, "answer", { description: peer.localDescription.toJSON() });
-    } else if (signal.type === "answer" && peer && !peer.remoteDescription) {
+      callAnsweringOffers.add(signal.from);
+      try {
+        const offerCollision = peer.signalingState === "have-local-offer";
+        if (offerCollision) {
+          const polite = currentUser.uid > signal.from;
+          if (!polite) return;
+          callNegotiationPending.add(signal.from);
+          await peer.setLocalDescription({ type: "rollback" });
+        } else if (peer.signalingState !== "stable") {
+          return;
+        }
+        if (callScreenStream) callNegotiationPending.add(signal.from);
+        await peer.setRemoteDescription(new RTCSessionDescription(signal.description));
+        const candidates = callPendingCandidates.get(signal.from) || [];
+        for (const candidate of candidates) await peer.addIceCandidate(new RTCIceCandidate(candidate));
+        callPendingCandidates.delete(signal.from);
+        const answer = await peer.createAnswer();
+        await peer.setLocalDescription(answer);
+        await sendCallSignal(signal.from, signal.fromSessionId, "answer", { description: peer.localDescription.toJSON() });
+      } finally {
+        callAnsweringOffers.delete(signal.from);
+        if (peer.signalingState === "stable" && callNegotiationPending.has(signal.from)) {
+          renegotiateCallPeer(signal.from, peer).catch(error => console.error("Post-answer renegotiation error:", error));
+        }
+      }
+    } else if (signal.type === "answer" && peer && peer.signalingState === "have-local-offer") {
       await peer.setRemoteDescription(new RTCSessionDescription(signal.description));
       const candidates = callPendingCandidates.get(signal.from) || [];
       for (const candidate of candidates) await peer.addIceCandidate(new RTCIceCandidate(candidate));
@@ -2706,6 +2802,22 @@ async function handleCallSignal(signal) {
   } catch (error) {
     console.error("WebRTC signal processing error:", error);
     document.getElementById("callStageStatus").textContent = "حدث خطأ أثناء إعداد الاتصال الصوتي.";
+    throw error;
+  }
+}
+
+function enqueueCallSignal(signal) {
+  try {
+    callSignalQueue = callSignalQueue.then(async () => {
+      await handleCallSignal(signal);
+      if (signal.id && signal.toSessionId === callSessionId && callRoomId) {
+        await deleteDoc(doc(db, "callRooms", callRoomId, "signals", signal.id));
+      }
+    }).catch(error => {
+      console.error("Queued WebRTC signal error:", error);
+    });
+  } catch (error) {
+    console.error("WebRTC signal queue error:", error);
   }
 }
 
@@ -2719,10 +2831,82 @@ function closeCallPeer(uid) {
     callParticipantSessions.delete(uid);
     callPendingSignals.delete(uid);
     callPendingCandidates.delete(uid);
+    callNegotiationPending.delete(uid);
+    callAnsweringOffers.delete(uid);
     const card = [...document.getElementById("callGrid").children].find(item => item.dataset.callUid === uid);
     if (card) card.remove();
   } catch (error) {
     console.error("WebRTC peer cleanup error:", error);
+  }
+}
+
+async function toggleScreenShare() {
+  try {
+    if (!callRoomId || !callLocalStream) throw new Error("ابدأ المكالمة قبل مشاركة الشاشة.");
+    if (callScreenStream) {
+      await stopScreenShare();
+      return;
+    }
+    if (!navigator.mediaDevices?.getDisplayMedia) {
+      throw new Error("مشاركة الشاشة غير مدعومة في هذا المتصفح.");
+    }
+    const stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
+    const track = stream.getVideoTracks()[0];
+    if (!track || !callRoomId) {
+      stream.getTracks().forEach(item => item.stop());
+      return;
+    }
+    callScreenStream = stream;
+    const localCard = renderCallParticipant(currentUser.uid, username, photoURL, true);
+    const localVideo = callVideoElements.get(currentUser.uid);
+    if (localVideo) {
+      localVideo.srcObject = stream;
+      localCard?.classList.add("sharing");
+      localVideo.play().catch(error => console.error("Local screen preview error:", error));
+    }
+    track.addEventListener("ended", () => {
+      stopScreenShare().catch(error => console.error("Screen share stop error:", error));
+    }, { once: true });
+    for (const [uid, peer] of callPeers) {
+      try {
+        peer.addTrack(track, stream);
+        await renegotiateCallPeer(uid, peer);
+      } catch (error) {
+        console.error("Screen share peer setup error:", error);
+      }
+    }
+    document.getElementById("callShareBtn").classList.add("active");
+    document.getElementById("callShareBtn").setAttribute("aria-pressed", "true");
+  } catch (error) {
+    console.error("Screen share start error:", error);
+    document.getElementById("callStageStatus").textContent = error.message || "تعذرت مشاركة الشاشة.";
+    alert(error.message || "تعذرت مشاركة الشاشة.");
+  }
+}
+
+async function stopScreenShare() {
+  try {
+    const stream = callScreenStream;
+    if (!stream) return;
+    callScreenStream = null;
+    const tracks = stream.getVideoTracks();
+    tracks.forEach(track => track.stop());
+    for (const [uid, peer] of callPeers) {
+      try {
+        peer.getSenders().filter(sender => tracks.includes(sender.track)).forEach(sender => peer.removeTrack(sender));
+        await renegotiateCallPeer(uid, peer);
+      } catch (error) {
+        console.error("Screen share peer cleanup error:", error);
+      }
+    }
+    const localVideo = callVideoElements.get(currentUser.uid);
+    if (localVideo) localVideo.srcObject = null;
+    const localCard = [...document.getElementById("callGrid").children].find(item => item.dataset.callUid === currentUser.uid);
+    localCard?.classList.remove("sharing");
+    document.getElementById("callShareBtn").classList.remove("active");
+    document.getElementById("callShareBtn").setAttribute("aria-pressed", "false");
+  } catch (error) {
+    console.error("Screen share stop error:", error);
   }
 }
 
@@ -2742,6 +2926,7 @@ async function startVoiceCall() {
       throw new Error("المكالمات الصوتية غير مدعومة في هذا المتصفح.");
     }
     const operation = ++callOperationToken;
+    callSignalQueue = Promise.resolve();
     callRoomId = target.roomId;
     callSessionId = window.crypto?.randomUUID
       ? window.crypto.randomUUID()
@@ -2764,10 +2949,14 @@ async function startVoiceCall() {
     renderCallParticipant(currentUser.uid, username, photoURL, true);
     monitorCallStream(currentUser.uid, callLocalStream);
     startCallActivityMonitor();
-    callMuted = false;
-    callDeafened = false;
-    document.getElementById("callMicBtn").classList.remove("muted");
-    document.getElementById("callDeafenBtn").classList.remove("muted");
+    callMuted = muted;
+    callDeafened = deafened;
+    callLocalStream.getAudioTracks().forEach(track => { track.enabled = !callMuted; });
+    callAudioElements.forEach(audio => { audio.muted = callDeafened; });
+    document.getElementById("callMicBtn").classList.toggle("muted", callMuted);
+    document.getElementById("callDeafenBtn").classList.toggle("muted", callDeafened);
+    setSlash(document.getElementById("muteBtn"), muted);
+    setSlash(document.getElementById("deafenBtn"), deafened);
     const participantRef = doc(db, "callRooms", callRoomId, "participants", currentUser.uid);
     await setDoc(participantRef, {
       uid: currentUser.uid,
@@ -2794,7 +2983,7 @@ async function startVoiceCall() {
             renderCallParticipant(item.id, profile.username, profile.photoURL);
             const pending = callPendingSignals.get(item.id) || [];
             callPendingSignals.delete(item.id);
-            pending.forEach(signal => { handleCallSignal(signal).catch(error => console.error("Queued signal error:", error)); });
+            pending.forEach(enqueueCallSignal);
             if (currentUser.uid < item.id && !callPeers.has(item.id)) {
               const peer = createCallPeer(item.id, profile.sessionId);
               peer.createOffer()
@@ -2818,11 +3007,14 @@ async function startVoiceCall() {
     callSignalsUnsubscribe = onSnapshot(
       query(collection(db, "callRooms", callRoomId, "signals"), where("to", "==", currentUser.uid)),
       snapshot => {
-        snapshot.docChanges().forEach(change => {
-          if (change.type !== "added") return;
-          const signal = { id: change.doc.id, ...change.doc.data() };
-          handleCallSignal(signal).catch(error => console.error("Incoming WebRTC signal error:", error));
-        });
+        try {
+          snapshot.docChanges().forEach(change => {
+            if (change.type !== "added") return;
+            enqueueCallSignal({ id: change.doc.id, ...change.doc.data() });
+          });
+        } catch (error) {
+          console.error("Incoming WebRTC signal listener error:", error);
+        }
       },
       error => {
         console.error("Call signaling listener error:", error);
@@ -2857,12 +3049,18 @@ async function stopVoiceCall() {
     callAnimationFrame = 0;
     [...callPeers.keys()].forEach(closeCallPeer);
     if (callLocalStream) callLocalStream.getTracks().forEach(track => track.stop());
+    const screenStream = callScreenStream;
+    callScreenStream = null;
+    if (screenStream) screenStream.getTracks().forEach(track => track.stop());
     callLocalStream = null;
     callAudioElements.clear();
+    callVideoElements.clear();
     callAnalysers.clear();
     callParticipantSessions.clear();
     callPendingSignals.clear();
     callPendingCandidates.clear();
+    callNegotiationPending.clear();
+    callAnsweringOffers.clear();
     if (callRoomId && currentUser.uid !== "guest" && db) {
       try {
         await deleteDoc(doc(db, "callRooms", callRoomId, "participants", currentUser.uid));
@@ -2879,6 +3077,8 @@ async function stopVoiceCall() {
     updateVoiceStatus();
     document.getElementById("callStage").classList.remove("open");
     document.getElementById("callGrid").replaceChildren();
+    document.getElementById("callShareBtn").classList.remove("active");
+    document.getElementById("callShareBtn").setAttribute("aria-pressed", "false");
   } catch (error) {
     console.error("Voice call cleanup error:", error);
   }
@@ -2907,8 +3107,11 @@ document.getElementById("disconnectVoiceBtn").addEventListener("click", () => { 
 document.getElementById("callMicBtn").addEventListener("click", () => {
   try {
     callMuted = !callMuted;
+    muted = callMuted;
     callLocalStream?.getAudioTracks().forEach(track => { track.enabled = !callMuted; });
     document.getElementById("callMicBtn").classList.toggle("muted", callMuted);
+    document.getElementById("muteBtn").classList.toggle("muted", callMuted);
+    setSlash(document.getElementById("muteBtn"), callMuted);
   } catch (error) {
     console.error("Call microphone toggle error:", error);
   }
@@ -2916,11 +3119,17 @@ document.getElementById("callMicBtn").addEventListener("click", () => {
 document.getElementById("callDeafenBtn").addEventListener("click", () => {
   try {
     callDeafened = !callDeafened;
+    deafened = callDeafened;
     callAudioElements.forEach(audio => { audio.muted = callDeafened; });
     document.getElementById("callDeafenBtn").classList.toggle("muted", callDeafened);
+    document.getElementById("deafenBtn").classList.toggle("muted", callDeafened);
+    setSlash(document.getElementById("deafenBtn"), callDeafened);
   } catch (error) {
     console.error("Call audio toggle error:", error);
   }
+});
+document.getElementById("callShareBtn").addEventListener("click", () => {
+  toggleScreenShare().catch(error => console.error("Screen share button error:", error));
 });
 document.getElementById("grantVerificationBtn").addEventListener("click", async () => {
   try {
@@ -2986,13 +3195,12 @@ document.getElementById("mobileFriendToolbar").addEventListener("submit", event 
 document.getElementById("friendsBtn").addEventListener("click", () => {
   showMobileHomeView();
   closeMobileDrawers();
-  viewMode = viewMode === "friends" ? "server" : "friends";
+  if (unsubscribeMessages) unsubscribeMessages();
+  unsubscribeMessages = null;
+  subscribedChannel = null;
+  dmUser = null;
+  viewMode = "friends";
   renderAll();
-  if (viewMode === "server") {
-    currentChannel = getActiveServer()?.channels?.[0]?.id || null;
-    renderAll();
-    subscribeToMessages(true);
-  }
 });
 document.getElementById("statusDot").addEventListener("click", event => {
   event.stopPropagation();
@@ -3183,16 +3391,30 @@ document.getElementById("exploreBtn").addEventListener("click", async () => {
 document.getElementById("closeDiscoverBtn").addEventListener("click", () => document.getElementById("discoverModal").classList.remove("open"));
 
 document.getElementById("muteBtn").addEventListener("click", event => {
-  muted = !muted;
-  event.currentTarget.title = muted ? "إلغاء كتم المايك" : "كتم المايك";
-  event.currentTarget.classList.toggle("muted", muted);
-  setSlash(event.currentTarget, muted);
+  try {
+    muted = !muted;
+    callMuted = muted;
+    callLocalStream?.getAudioTracks().forEach(track => { track.enabled = !muted; });
+    event.currentTarget.title = muted ? "إلغاء كتم المايك" : "كتم المايك";
+    event.currentTarget.classList.toggle("muted", muted);
+    setSlash(event.currentTarget, muted);
+    document.getElementById("callMicBtn").classList.toggle("muted", muted);
+  } catch (error) {
+    console.error("Microphone toggle error:", error);
+  }
 });
 document.getElementById("deafenBtn").addEventListener("click", event => {
-  deafened = !deafened;
-  event.currentTarget.title = deafened ? "إلغاء كتم السماعة" : "كتم السماعة";
-  event.currentTarget.classList.toggle("muted", deafened);
-  setSlash(event.currentTarget, deafened);
+  try {
+    deafened = !deafened;
+    callDeafened = deafened;
+    callAudioElements.forEach(audio => { audio.muted = deafened; });
+    event.currentTarget.title = deafened ? "إلغاء كتم السماعة" : "كتم السماعة";
+    event.currentTarget.classList.toggle("muted", deafened);
+    setSlash(event.currentTarget, deafened);
+    document.getElementById("callDeafenBtn").classList.toggle("muted", deafened);
+  } catch (error) {
+    console.error("Audio output toggle error:", error);
+  }
 });
 document.getElementById("profileTrigger").addEventListener("contextmenu", event => {
   event.preventDefault();
