@@ -506,6 +506,66 @@ button{border:0}
 .incoming-accept{background:#16a34a;color:#fff}
 .incoming-decline{background:#3f3f46;color:#f4f4f5}
 @media(max-width:600px){.call-stage{gap:14px;padding:16px}.call-grid{grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px}.call-card{min-height:190px;padding:14px}.call-avatar-wrap{width:98px;height:98px}.call-avatar{width:72px;height:72px}.call-controls{gap:7px;padding:8px}.call-control{width:44px;height:44px}}
+.mobile-bottom-nav,.mobile-notifications-view,#mobileBackBtn{display:none}
+@media(max-width:768px){
+  .shell{position:fixed;inset:0;display:block!important;width:100vw;height:100dvh;overflow:hidden}
+  .servers,.sidebar{position:fixed;top:0;bottom:calc(60px + env(safe-area-inset-bottom));height:auto;transform:none;transition:transform .24s ease}
+  .servers{right:0;left:auto;width:64px;z-index:42;overflow-y:auto;padding:10px 0 12px}
+  .sidebar{right:64px;left:auto;width:calc(100vw - 64px);z-index:41}
+  .members{display:none!important}
+  .shell.mobile-drawer-open .servers,.shell.mobile-drawer-open .sidebar{transform:none!important}
+  .shell.mobile-chat-open .servers,.shell.mobile-chat-open .sidebar,
+  .shell.mobile-notifications-open .servers,.shell.mobile-notifications-open .sidebar{transform:translateX(110%)!important}
+  .main{position:fixed;inset:0;z-index:45;display:flex;width:100vw;height:100dvh;min-height:0;transform:translateX(-105%);transition:transform .24s ease}
+  .shell.mobile-chat-open .main,.shell.mobile-notifications-open .main{transform:translateX(0)}
+  .shell.mobile-chat-open .mobile-bottom-nav{display:none}
+  .shell.mobile-profile-open .mobile-bottom-nav{display:none}
+  #mobileMenuBtn{display:none!important}
+  #mobileBackBtn{display:none}
+  .shell.mobile-chat-open #mobileBackBtn{display:grid;width:44px;height:44px;flex:none}
+  .mobile-notifications-view{display:none;position:absolute;inset:56px 0 0;z-index:1;flex-direction:column;gap:14px;overflow-y:auto;padding:18px 14px calc(78px + env(safe-area-inset-bottom));background:#18181b}
+  .shell.mobile-notifications-open .mobile-notifications-view{display:flex}
+  .shell.mobile-notifications-open .channel-welcome,
+  .shell.mobile-notifications-open #chatMessages,
+  .shell.mobile-notifications-open .friends-view,
+  .shell.mobile-notifications-open .composer-wrap{display:none!important}
+  .shell.mobile-notifications-open #mobileBackBtn{display:none}
+  .mobile-notifications-heading{margin-bottom:14px}
+  .mobile-notifications-heading h2{margin:0 0 4px;font-size:21px}
+  .mobile-notifications-heading p{margin:0;color:#a1a1aa;font-size:13px}
+  .mobile-notification-list{display:grid;align-content:start;gap:8px}
+  .mobile-notification{display:grid;gap:4px;width:100%;min-height:60px;padding:12px;text-align:right;border:1px solid #27272a;border-radius:10px;background:#111113;color:#f4f4f5}
+  .mobile-notification strong{font-size:14px}
+  .mobile-notification span{font-size:13px;color:#a1a1aa;overflow-wrap:anywhere}
+  .mobile-notification small{color:#71717a;font-size:11px}
+  .mobile-bottom-nav{position:fixed;right:0;bottom:0;left:0;z-index:60;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;height:calc(60px + env(safe-area-inset-bottom));padding:0 8px env(safe-area-inset-bottom);border-top:1px solid #27272a;background:#09090b}
+  .mobile-bottom-tab{display:flex;min-width:0;min-height:60px;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:0;background:transparent;color:#a1a1aa;font-size:11px;font-weight:700}
+  .mobile-bottom-tab svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .mobile-bottom-tab.active{color:#a5b4fc}
+  .mobile-bottom-tab:active{background:#18181b}
+  .top{height:56px;min-height:56px}
+  .top-left{gap:5px}
+  .top-tools .icon-btn{width:44px;height:44px}
+  #pinsBtn,#membersToggleBtn{display:none!important}
+  .nav-btn,.side-tab,.server-menu,.server-dropdown button,.status-select button,
+  .user-panel .icon-btn,.friend-card button,.settings-nav button{min-height:44px}
+  .user-panel .icon-btn{width:44px;flex:none}
+  .msg-actions button{min-width:44px;min-height:44px}
+  .composer-wrap{padding:0 9px calc(10px + env(safe-area-inset-bottom))}
+  .composer{min-height:56px}
+  .composer textarea{min-height:44px;max-height:150px;padding:10px 6px;font-size:16px}
+  .composer .composer-icon,.send{min-width:44px;min-height:44px}
+  .settings-screen .modal{grid-template-columns:136px minmax(0,1fr)}
+  .settings-nav button{min-height:44px}
+  .settings-content input,.settings-content textarea,.settings-content select{font-size:16px}
+  .call-stage{gap:14px;padding:18px 14px calc(104px + env(safe-area-inset-bottom))}
+  .call-grid{grid-template-columns:minmax(0,1fr);align-content:start;gap:10px;overflow-y:auto;padding-bottom:8px}
+  .call-card{width:100%;min-height:176px;padding:14px}
+  .call-avatar-wrap{width:100px;height:100px}
+  .call-avatar{width:74px;height:74px}
+  .call-controls{position:fixed;right:50%;bottom:calc(12px + env(safe-area-inset-bottom));left:auto;z-index:2;gap:10px;max-width:calc(100vw - 20px);padding:10px 12px;transform:translateX(50%)}
+  .call-control{width:56px;height:56px;flex:none}
+}
 </style>
 </head>
 <body>
@@ -572,6 +632,7 @@ button{border:0}
   <!-- Main Chat / Friends Stage -->
   <main class="main">
     <header class="top">
+      <button class="icon-btn click-sound" id="mobileBackBtn" type="button" title="العودة إلى المحادثات" aria-label="العودة إلى المحادثات"><svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
       <button class="icon-btn click-sound" id="mobileMenuBtn" type="button" title="القنوات والسيرفرات" aria-label="فتح القنوات والسيرفرات"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
       <div class="top-left">
         <span class="hash nav-icon" id="topHash"><svg viewBox="0 0 24 24"><path d="M5 9h14M4 15h14M10 3 8 21m8-18-2 18"/></svg></span>
@@ -585,6 +646,14 @@ button{border:0}
         <span class="pill" id="chatScopeLabel">QIVEX</span>
       </div>
     </header>
+
+    <section class="mobile-notifications-view" id="mobileNotificationsView" aria-label="الإشعارات">
+      <div class="mobile-notifications-heading">
+        <h2>الإشعارات</h2>
+        <p>أحدث الرسائل الواردة في المحادثة المفتوحة.</p>
+      </div>
+      <div class="mobile-notification-list" id="mobileNotificationList"></div>
+    </section>
 
     <section class="channel-welcome" id="channelWelcome">
       <div class="welcome-icon" id="welcomeIcon"><svg viewBox="0 0 24 24"><path d="M4 5h16v12H8l-4 4V5Z"/><path d="M8 9h8M8 13h5"/></svg></div>
@@ -621,6 +690,20 @@ button{border:0}
     <div class="members-head" id="membersHead">الأعضاء</div>
     <div class="members-body" id="memberList"></div>
   </aside>
+  <nav class="mobile-bottom-nav" id="mobileBottomNav" aria-label="التنقل الرئيسي">
+    <button class="mobile-bottom-tab active" id="mobileHomeTab" type="button" aria-label="السيرفرات والمحادثات" aria-current="page">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><path d="M17.5 14v7m-3.5-3.5h7"/></svg>
+      <span>الرئيسية</span>
+    </button>
+    <button class="mobile-bottom-tab" id="mobileNotificationsTab" type="button" aria-label="الإشعارات">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12a2 2 0 0 0 4 0"/></svg>
+      <span>الإشعارات</span>
+    </button>
+    <button class="mobile-bottom-tab" id="mobileYouTab" type="button" aria-label="أنت والملف الشخصي">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+      <span>أنت</span>
+    </button>
+  </nav>
 </div>
 
 <div class="mini-card" id="miniCard"></div>
@@ -1203,6 +1286,7 @@ function renderServers() {
       currentChannel = srv.channels?.[0]?.id || null;
       renderAll();
       subscribeToMessages(true);
+      showMobileHomeList();
     });
     serversList.append(btn);
   });
@@ -1312,6 +1396,7 @@ function renderChannels() {
         }
         renderChannels();
         syncTopBar();
+        showMobileChatView();
       });
       group.append(btn);
     });
@@ -2616,6 +2701,7 @@ function openDirectMessage(friend) {
   viewMode = "dm";
   renderAll();
   subscribeToMessages(true);
+  showMobileChatView();
 }
 
 function setReplyTarget(message) {
@@ -2680,11 +2766,49 @@ async function removeMessage(message) {
   }
 }
 
+function renderMobileNotifications() {
+  const list = document.getElementById("mobileNotificationList");
+  if (!list) return;
+  list.replaceChildren();
+  const notifications = (viewMode === "friends" ? [] : latestMessages)
+    .filter(message => message.channel === currentChannel && message.senderUid && message.senderUid !== currentUser.uid)
+    .slice(-30)
+    .reverse();
+  if (!notifications.length) {
+    const empty = document.createElement("div");
+    empty.className = "empty";
+    empty.textContent = "لا توجد رسائل واردة حديثة في هذه المحادثة.";
+    list.append(empty);
+    return;
+  }
+  notifications.forEach(message => {
+    const item = document.createElement("button");
+    item.type = "button";
+    item.className = "mobile-notification";
+    const sender = document.createElement("strong");
+    sender.textContent = message.username || "عضو QIVEX";
+    const content = document.createElement("span");
+    content.textContent = message.text || (message.attachmentName ? "أرسل صورة مرفقة" : "رسالة جديدة");
+    const time = document.createElement("small");
+    time.textContent = formatTime(message.createdAt);
+    item.append(sender, content, time);
+    item.addEventListener("click", () => {
+      showMobileChatView();
+      window.setTimeout(() => {
+        const target = [...chatMessages.querySelectorAll(".msg")].find(row => row.dataset.messageId === message.id);
+        target?.scrollIntoView({ behavior: "smooth", block: "center" });
+      }, 240);
+    });
+    list.append(item);
+  });
+}
+
 function renderMessages(snapshot) {
   const items = [];
   snapshot.forEach(docSnap => items.push({ id: docSnap.id, ...docSnap.data() }));
   items.sort((a, b) => createdAtToMillis(a.createdAt) - createdAtToMillis(b.createdAt));
   latestMessages = items;
+  renderMobileNotifications();
   renderMember();
   const search = document.getElementById("messageSearch").value.trim().toLocaleLowerCase();
   const visibleItems = search ? items.filter(item => (item.text || "").toLocaleLowerCase().includes(search)) : items;
@@ -2700,6 +2824,7 @@ function renderMessages(snapshot) {
   visibleItems.forEach(data => {
     const sender = data.username || "عضو QIVEX";
     const msg = document.createElement("article");
+    msg.dataset.messageId = data.id;
     msg.dataset.senderUid = data.senderUid || "";
     msg.dataset.senderEmail = data.senderEmail || "";
     const sameAuthor = previousMessage && (data.senderUid || data.username) === (previousMessage.senderUid || previousMessage.username);
@@ -3138,6 +3263,7 @@ document.getElementById("friendsBtn").addEventListener("click", () => {
   closeMobileDrawers();
   viewMode = viewMode === "friends" ? "server" : "friends";
   renderAll();
+  showMobileHomeList();
   if (viewMode === "server") {
     currentChannel = getActiveServer()?.channels?.[0]?.id || null;
     renderAll();
@@ -3170,10 +3296,53 @@ document.getElementById("membersToggleBtn").addEventListener("click", () => {
 function closeMobileDrawers() {
   document.getElementById("appShell").classList.remove("mobile-drawer-open", "mobile-members-open");
 }
+function setMobileTabActive(tabId) {
+  document.querySelectorAll(".mobile-bottom-tab").forEach(button => {
+    const active = button.id === tabId;
+    button.classList.toggle("active", active);
+    if (active) button.setAttribute("aria-current", "page");
+    else button.removeAttribute("aria-current");
+  });
+}
+function showMobileHomeList() {
+  if (!window.matchMedia("(max-width: 768px)").matches) return;
+  appShell.classList.remove("mobile-chat-open", "mobile-notifications-open", "mobile-profile-open");
+  closeMobileDrawers();
+  setMobileTabActive("mobileHomeTab");
+  syncTopBar();
+}
+function showMobileChatView() {
+  if (!window.matchMedia("(max-width: 768px)").matches) return;
+  appShell.classList.remove("mobile-notifications-open", "mobile-profile-open");
+  appShell.classList.add("mobile-chat-open");
+  closeMobileDrawers();
+  setMobileTabActive("mobileHomeTab");
+  syncTopBar();
+}
+function showMobileNotifications() {
+  if (!window.matchMedia("(max-width: 768px)").matches) return;
+  appShell.classList.remove("mobile-chat-open", "mobile-profile-open");
+  appShell.classList.add("mobile-notifications-open");
+  closeMobileDrawers();
+  setMobileTabActive("mobileNotificationsTab");
+  syncTopBar();
+  document.getElementById("currentChannelName").textContent = "الإشعارات";
+  document.getElementById("topHash").innerHTML = '<svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12a2 2 0 0 0 4 0"/></svg>';
+  renderMobileNotifications();
+}
+function closeMobileProfileTab() {
+  if (!window.matchMedia("(max-width: 768px)").matches) return;
+  appShell.classList.remove("mobile-profile-open");
+  setMobileTabActive("mobileHomeTab");
+}
 document.getElementById("mobileMenuBtn").addEventListener("click", () => {
   document.getElementById("appShell").classList.remove("mobile-members-open");
   document.getElementById("appShell").classList.toggle("mobile-drawer-open");
 });
+document.getElementById("mobileBackBtn").addEventListener("click", showMobileHomeList);
+document.getElementById("mobileHomeTab").addEventListener("click", showMobileHomeList);
+document.getElementById("mobileNotificationsTab").addEventListener("click", showMobileNotifications);
+document.getElementById("mobileYouTab").addEventListener("click", openProfileModal);
 document.getElementById("drawerBackdrop").addEventListener("click", closeMobileDrawers);
 document.getElementById("messageSearch").addEventListener("input", event => {
   const search = event.target.value.trim().toLocaleLowerCase();
@@ -3376,6 +3545,11 @@ function setSlash(button, visible) {
 const profileModal = document.getElementById("profileModal");
 function openProfileModal() {
   closeMobileDrawers();
+  if (window.matchMedia("(max-width: 768px)").matches) {
+    appShell.classList.remove("mobile-chat-open", "mobile-notifications-open");
+    appShell.classList.add("mobile-profile-open");
+    setMobileTabActive("mobileYouTab");
+  }
   if (unsubscribeWallet) {
     unsubscribeWallet();
     unsubscribeWallet = null;
@@ -3999,6 +4173,7 @@ document.getElementById("openProfileBtn").addEventListener("click", openProfileM
 document.getElementById("profileTrigger").addEventListener("click", openProfileModal);
 document.getElementById("closeProfileBtn").addEventListener("click", () => {
   profileModal.classList.remove("open");
+  closeMobileProfileTab();
   if (unsubscribeWallet) {
     unsubscribeWallet();
     unsubscribeWallet = null;
@@ -4051,6 +4226,7 @@ document.getElementById("profileForm").addEventListener("submit", async e => {
   scheduleVerificationExpiry();
   renderMember();
   profileModal.classList.remove("open");
+  closeMobileProfileTab();
 });
 
 // Add server modal
