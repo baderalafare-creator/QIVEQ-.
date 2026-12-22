@@ -518,11 +518,12 @@ button{border:0}
 .settings-content::-webkit-scrollbar,.settings-nav::-webkit-scrollbar{width:6px}
 .settings-content::-webkit-scrollbar-thumb,.settings-nav::-webkit-scrollbar-thumb{background:#303036;border-radius:6px}
 @media(max-width:768px){
+  html,body{width:100%;max-width:100vw;box-sizing:border-box;overflow-x:hidden}
   .mobile-bottom-nav{display:grid}
   #appShell.mobile-dms-mode .mobile-friend-toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;padding:10px 8px}
   .mobile-friend-toolbar input{min-width:0;background:#09090b;border:1px solid #27272a;border-radius:7px;padding:9px;color:#fff}
   .mobile-friend-toolbar button{border:0;border-radius:7px;padding:8px 10px;background:#2563eb;color:#fff;font-size:12px;font-weight:800;white-space:nowrap}
-  .shell{width:100vw;max-width:100%;overflow-x:hidden;height:100dvh}
+  .shell{width:100%;max-width:100vw;box-sizing:border-box;overflow-x:hidden;height:100dvh}
   .servers,.sidebar{bottom:calc(60px + env(safe-area-inset-bottom));height:auto}
   .servers{right:0;left:auto;width:72px}
   .sidebar{right:72px;left:auto;width:calc(100vw - 72px);max-width:calc(100vw - 72px)}
@@ -530,15 +531,17 @@ button{border:0}
   .shell:not(.mobile-chat-open):not(.mobile-notifications-open) .sidebar{transform:translateX(0)}
   .shell.mobile-chat-open .servers,.shell.mobile-chat-open .sidebar,
   .shell.mobile-notifications-open .servers,.shell.mobile-notifications-open .sidebar{transform:translateX(110%)!important}
-  .main{position:fixed;inset:0;z-index:45;width:100vw;max-width:100vw;height:100dvh;overflow-x:hidden;transform:translateX(-105%);transition:transform .22s ease}
+  .main{position:fixed;inset:0;z-index:45;width:100%;max-width:100vw;box-sizing:border-box;height:100dvh;overflow-x:hidden;transform:translateX(-105%);transition:transform .22s ease}
   .shell.mobile-chat-open .main,.shell.mobile-notifications-open .main{transform:translateX(0)}
   #appShell.mobile-chat-open ~ .mobile-bottom-nav,#appShell.mobile-notifications-open ~ .mobile-bottom-nav,#appShell.mobile-profile-open ~ .mobile-bottom-nav{display:none!important}
   .composer-wrap{padding-bottom:70px}
   .shell.mobile-chat-open .composer-wrap{position:sticky;bottom:0;z-index:2;padding-bottom:calc(10px + env(safe-area-inset-bottom));background:var(--chat)}
-  .shell.mobile-chat-open #mobileBackBtn{display:grid;width:44px;height:44px;flex:none}
+  .shell.mobile-chat-open #mobileBackBtn{position:absolute;top:6px;right:6px;left:auto;z-index:5;display:grid;width:44px;height:44px;flex:none;border:1px solid #ffffff30;border-radius:10px;background:#27272a;color:#fff}
+  .shell.mobile-chat-open #mobileMenuBtn{display:none!important}
   .shell.mobile-chat-open #mobileCallBtn{position:absolute;top:6px;right:59px;z-index:3;display:grid;width:44px;height:44px;flex:none;color:#34d399}
-  .shell.mobile-chat-open .top{position:relative;padding:0 9px 0 58px;gap:6px}
-  .shell.mobile-chat-open .top-left{min-width:0;flex:1;padding-right:44px}
+  .shell.mobile-chat-open #mobileCallBtn[hidden]{display:none!important}
+  .shell.mobile-chat-open .top{position:relative;width:100%;min-width:0;padding:0 108px 0 9px;gap:6px}
+  .shell.mobile-chat-open .top-left{min-width:0;flex:1;padding-right:0}
   .shell.mobile-chat-open .top-tools{flex:none}
   .shell.mobile-chat-open .top-tools #pinsBtn,.shell.mobile-chat-open .top-tools #membersToggleBtn{display:none}
   .shell.mobile-dms-mode .mobile-friend-toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;padding:10px}
@@ -548,6 +551,16 @@ button{border:0}
   .shell.mobile-notifications-open .channel-welcome,.shell.mobile-notifications-open #chatMessages,
   .shell.mobile-notifications-open .friends-view,.shell.mobile-notifications-open .composer-wrap{display:none!important}
   .shell.mobile-profile-open .settings-screen{display:grid}
+  #profileModal{width:100vw;max-width:100vw;padding:0;overflow:hidden;box-sizing:border-box}
+  #profileModal>.modal{display:flex;flex-direction:column;width:100vw;max-width:100vw;height:100dvh;min-height:100dvh;overflow:hidden;box-sizing:border-box}
+  #profileModal .settings-nav{display:flex;flex:0 0 auto;flex-direction:row;align-items:center;gap:6px;width:100%;max-width:100vw;min-width:0;overflow-x:auto;overflow-y:hidden;white-space:nowrap;padding:10px 12px 10px 56px;-webkit-overflow-scrolling:touch}
+  #profileModal .settings-nav h2{flex:0 0 auto;margin:0 4px 0 0;white-space:nowrap}
+  #profileModal .settings-nav button{width:auto;min-width:max-content;flex:0 0 auto;margin:0;padding:9px 10px;text-align:center}
+  #profileModal .settings-nav button.logout-setting{margin:0}
+  #profileModal .settings-content{display:block;flex:1 1 auto;width:100%;max-width:100%;min-width:0;min-height:0;max-height:none;overflow-x:hidden;overflow-y:auto;scroll-behavior:smooth;padding:18px 14px 90px;box-sizing:border-box}
+  #profileModal .settings-close{position:absolute;top:10px;left:8px;z-index:10}
+  .mobile-friend-request-actions{display:flex;gap:8px}
+  .mobile-friend-request-actions button{min-height:38px;padding:0 12px;border:0;border-radius:8px;color:#fff;font-weight:800}
   .settings-content{max-height:100dvh;padding-bottom:calc(90px + env(safe-area-inset-bottom))}
   .call-stage{padding:16px 12px calc(92px + env(safe-area-inset-bottom))}
   .call-grid{grid-template-columns:minmax(0,1fr);align-content:start}
@@ -1009,6 +1022,7 @@ let voiceConnected = false;
 let voiceChannelName = "";
 let clickAudio = null;
 let profileSaveToastTimer = null;
+let friendAcceptedToastTimer = null;
 let notificationToastTimer = null;
 let notificationAudio = null;
 let notificationsUnsubscribers = new Map();
@@ -1371,6 +1385,24 @@ function showProfileSaveToast() {
   }
 }
 
+function showFriendAcceptedToast() {
+  try {
+    let toast = document.getElementById("friendAcceptedToast");
+    if (!toast) {
+      toast = document.createElement("div");
+      toast.id = "friendAcceptedToast";
+      toast.className = "profile-save-toast";
+      document.body.append(toast);
+    }
+    toast.textContent = "تم قبول الصداقة بنجاح";
+    toast.classList.add("visible");
+    clearTimeout(friendAcceptedToastTimer);
+    friendAcceptedToastTimer = setTimeout(() => toast.classList.remove("visible"), 2600);
+  } catch (error) {
+    console.error("Friend acceptance toast error:", error);
+  }
+}
+
 const ICONS = {
   server: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5l8 9 8-9v14M4 5h4m8 0h4"/></svg>',
   hash: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h14M4 15h14M10 3 8 21m8-18-2 18"/></svg>',
@@ -1690,6 +1722,7 @@ function stopFriendRequestListeners() {
     incomingFriendRequests = [];
     friendRequestStatuses.clear();
     updateFriendRequestsBadge();
+    renderMobileNotifications();
   } catch (error) {
     console.error("Friend request listener cleanup error:", error);
   }
@@ -1708,6 +1741,7 @@ function startFriendRequestListeners(user) {
             .filter(request => request.status === "pending");
           incomingFriendRequests.sort((a, b) => createdAtToMillis(b.createdAt) - createdAtToMillis(a.createdAt));
           updateFriendRequestsBadge();
+          renderMobileNotifications();
           if (activeFriendsTab === "requests" && viewMode === "friends") renderFriendRequests();
         } catch (error) {
           console.error("Incoming friend request snapshot error:", error);
@@ -1834,32 +1868,37 @@ async function sendFriendRequestByIdentifier(identifier) {
 
 async function acceptFriendRequest(request) {
   try {
-    if (!db || currentUser.uid === "guest" || request.toUid !== currentUser.uid || !request.fromUid) {
+    if (!db || currentUser.uid === "guest" || request.toUid !== currentUser.uid || typeof request.fromUid !== "string" || request.fromUid === currentUser.uid) {
       throw new Error("طلب الصداقة غير صالح أو لم تعد مخوّلاً لقبوله.");
     }
     const requestRef = doc(db, "friend_requests", request.id);
     const reverseRef = doc(db, "friend_requests", friendRequestDocumentId(currentUser.uid, request.fromUid));
     const currentProfileRef = doc(db, "profiles", currentUser.uid);
     const friendProfileRef = doc(db, "profiles", request.fromUid);
-    const friendProfile = await runTransaction(db, async transaction => {
-      const [requestSnap, currentProfileSnap, friendProfileSnap, reverseSnap] = await Promise.all([
-        transaction.get(requestRef),
-        transaction.get(currentProfileRef),
-        transaction.get(friendProfileRef),
-        transaction.get(reverseRef)
-      ]);
-      if (!requestSnap.exists() || requestSnap.data().status !== "pending" || requestSnap.data().toUid !== currentUser.uid) {
-        throw new Error("تمت معالجة طلب الصداقة مسبقاً.");
-      }
-      const senderProfile = friendProfileSnap.exists() ? friendProfileSnap.data() : {};
-      transaction.set(currentProfileRef, { friends: arrayUnion(request.fromUid) }, { merge: true });
-      transaction.set(friendProfileRef, { friends: arrayUnion(currentUser.uid) }, { merge: true });
-      transaction.update(requestRef, { status: "accepted", acceptedAt: serverTimestamp() });
+    const requestSnap = await getDoc(requestRef);
+    if (!requestSnap.exists() || requestSnap.data().status !== "pending" || requestSnap.data().toUid !== currentUser.uid) {
+      throw new Error("تمت معالجة طلب الصداقة مسبقاً.");
+    }
+    let friendProfile = {};
+    try {
+      const friendProfileSnap = await getDoc(friendProfileRef);
+      if (friendProfileSnap.exists()) friendProfile = friendProfileSnap.data();
+    } catch (error) {
+      console.error("Friend profile lookup during acceptance failed:", error);
+    }
+    await Promise.all([
+      setDoc(currentProfileRef, { friends: arrayUnion(request.fromUid) }, { merge: true }),
+      setDoc(friendProfileRef, { friends: arrayUnion(currentUser.uid) }, { merge: true })
+    ]);
+    await updateDoc(requestRef, { status: "accepted", acceptedAt: serverTimestamp() });
+    try {
+      const reverseSnap = await getDoc(reverseRef);
       if (reverseSnap.exists() && reverseSnap.data().status === "pending") {
-        transaction.update(reverseRef, { status: "accepted", acceptedAt: serverTimestamp() });
+        await updateDoc(reverseRef, { status: "accepted", acceptedAt: serverTimestamp() });
       }
-      return { ...senderProfile, uid: request.fromUid };
-    });
+    } catch (error) {
+      console.error("Reciprocal friend request update failed:", error);
+    }
     const friend = {
       uid: request.fromUid,
       name: friendProfile.username || request.fromName || request.fromEmail || "عضو QIVEX",
@@ -1873,10 +1912,10 @@ async function acceptFriendRequest(request) {
     activeFriendsTab = "all";
     document.querySelectorAll("[data-friends-tab]").forEach(tab => tab.classList.toggle("active", tab.dataset.friendsTab === "all"));
     renderAll();
+    showFriendAcceptedToast();
     openDirectMessage(friend);
   } catch (error) {
     console.error("Friend request acceptance error:", error);
-    alert(error.message || "تعذر قبول طلب الصداقة.");
   }
 }
 
@@ -2524,6 +2563,52 @@ function renderMobileNotifications() {
     const badge = document.getElementById("mobileNotificationBadge");
     if (!list || !badge) return;
     list.replaceChildren();
+    incomingFriendRequests.forEach(request => {
+      const row = document.createElement("div");
+      row.className = "mobile-notification-item mobile-friend-request-item";
+      const heading = document.createElement("div");
+      heading.className = "notification-row-heading";
+      const name = document.createElement("strong");
+      name.textContent = "طلب صداقة من " + (request.fromName || request.fromEmail || "عضو QIVEX");
+      heading.append(name);
+      const text = document.createElement("span");
+      text.textContent = request.fromEmail || "طلب صداقة معلّق";
+      const actions = document.createElement("div");
+      actions.className = "mobile-friend-request-actions";
+      const accept = document.createElement("button");
+      accept.type = "button";
+      accept.className = "friend-request-accept";
+      accept.textContent = "قبول ✓";
+      accept.addEventListener("click", async event => {
+        try {
+          event.stopPropagation();
+          accept.disabled = true;
+          await acceptFriendRequest(request);
+        } catch (error) {
+          console.error("Mobile friend request accept error:", error);
+        } finally {
+          accept.disabled = false;
+        }
+      });
+      const reject = document.createElement("button");
+      reject.type = "button";
+      reject.className = "friend-request-reject";
+      reject.textContent = "رفض ✕";
+      reject.addEventListener("click", async event => {
+        try {
+          event.stopPropagation();
+          reject.disabled = true;
+          await rejectFriendRequest(request);
+        } catch (error) {
+          console.error("Mobile friend request reject error:", error);
+        } finally {
+          reject.disabled = false;
+        }
+      });
+      actions.append(accept, reject);
+      row.append(heading, text, actions);
+      list.append(row);
+    });
     notificationItems.slice(0, 30).forEach(item => {
       const row = document.createElement("button");
       row.type = "button";
@@ -2564,7 +2649,7 @@ function renderMobileNotifications() {
       });
       list.append(row);
     });
-    const unreadTotal = Object.values(state.unreadCounts || {}).reduce((sum, count) => sum + Number(count || 0), 0);
+    const unreadTotal = Object.values(state.unreadCounts || {}).reduce((sum, count) => sum + Number(count || 0), 0) + incomingFriendRequests.length;
     badge.hidden = unreadTotal === 0;
     badge.textContent = unreadTotal > 99 ? "99+" : String(unreadTotal);
   } catch (error) {
