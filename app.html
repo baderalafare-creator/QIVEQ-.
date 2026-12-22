@@ -22,21 +22,6 @@
   --danger:#da373c;
 }
 
-function getActiveCallTarget() {
-  try {
-    if (viewMode === "dm" && dmUser?.uid && currentUser.uid !== "guest") {
-      return { roomId: "dm_" + [currentUser.uid, dmUser.uid].sort().join("_"), name: dmUser.name || "محادثة خاصة" };
-    }
-    const channel = getActiveChannelObj();
-    if (viewMode === "server" && activeServerId && channel) {
-      return { roomId: encodeURIComponent(activeServerId + "__" + channel.id), name: channel.name || "مكالمة QIVEX" };
-    }
-    return null;
-  } catch (error) {
-    console.error("Call target lookup error:", error);
-    return null;
-  }
-}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--rail);color:var(--text);font-family:'Tajawal',sans-serif;overflow:hidden}
 button,input,select{font:inherit}
@@ -276,7 +261,7 @@ button{border:0}
 .nav-btn.active{background:#27272a;color:#fff}
 .nav-icon{color:#8b8b95;display:grid;place-items:center;width:20px;height:20px;flex:none}
 .nav-icon svg{width:18px;height:18px}
-.channel-unread{margin-right:auto;min-width:18px;height:18px;border-radius:10px;background:var(--accent);color:white;display:grid;place-items:center;font:700 10px Arial;padding:0 5px}
+.channel-unread{margin-right:auto;min-width:18px;height:18px;border-radius:10px;background:#dc2626;color:white;display:grid;place-items:center;font:700 10px Arial;padding:0 5px}
 .user-panel{height:64px;padding:0 8px;background:#0d0d0f;border-top:1px solid var(--line);gap:3px;order:2}
 .user-trigger{gap:7px;padding:5px 3px}
 .user-panel .icon-btn{width:32px;height:34px;flex:none}
@@ -476,6 +461,9 @@ button{border:0}
 @keyframes toast-in{from{opacity:0;transform:translate(50%,10px)}to{opacity:1;transform:translate(50%,0)}}
 .unread-badge{min-width:20px;height:20px;margin-inline-start:auto;padding:0 6px;border-radius:10px;background:#dc2626;color:#fff;font-size:11px;font-weight:900;line-height:20px;text-align:center}
 .mobile-friend-toolbar{display:none}
+.voice-call-btn{color:#34d399}
+.voice-call-btn:hover{background:#064e3b55;color:#6ee7b7}
+.call-card audio{display:none}
 .mobile-bottom-nav,.mobile-notifications-view,#mobileBackBtn{display:none}
 .mobile-bottom-nav{position:fixed;right:0;bottom:0;left:0;z-index:60;grid-template-columns:repeat(3,minmax(0,1fr));height:calc(60px + env(safe-area-inset-bottom));padding:0 8px env(safe-area-inset-bottom);border-top:1px solid #27272a;background:#09090b}
 .mobile-bottom-nav button{display:flex;min-width:0;min-height:60px;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:0;background:transparent;color:#a1a1aa;font-size:11px;font-weight:700}
@@ -513,6 +501,9 @@ button{border:0}
 .settings-content::-webkit-scrollbar-thumb,.settings-nav::-webkit-scrollbar-thumb{background:#303036;border-radius:6px}
 @media(max-width:768px){
   .mobile-bottom-nav{display:grid}
+  #appShell.mobile-dms-mode .mobile-friend-toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;padding:10px 8px}
+  .mobile-friend-toolbar input{min-width:0;background:#09090b;border:1px solid #27272a;border-radius:7px;padding:9px;color:#fff}
+  .mobile-friend-toolbar button{border:0;border-radius:7px;padding:8px 10px;background:#2563eb;color:#fff;font-size:12px;font-weight:800;white-space:nowrap}
   .shell{height:100dvh}
   .servers,.sidebar{bottom:calc(60px + env(safe-area-inset-bottom));height:auto}
   .shell:not(.mobile-chat-open):not(.mobile-notifications-open) .servers,
@@ -627,7 +618,7 @@ button{border:0}
       </div>
       <div class="top-tools">
         <label class="search-field"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input class="search-box" id="messageSearch" placeholder="بحث في الرسائل..." aria-label="بحث في الرسائل"></label>
-        <button class="icon-btn click-sound" id="mobileCallBtn" type="button" title="بدء مكالمة صوتية" aria-label="بدء مكالمة صوتية" hidden><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2A19.8 19.8 0 0 1 11.19 18a19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.08 3.18 2 2 0 0 1 4.07 1h3a2 2 0 0 1 2 1.72c.12.9.33 1.78.62 2.63a2 2 0 0 1-.45 2.11L8 8.7a16 16 0 0 0 6 6l1.24-1.24a2 2 0 0 1 2.11-.45c.85.29 1.73.5 2.63.62A2 2 0 0 1 22 16.92Z"/></svg></button>
+        <button class="icon-btn click-sound voice-call-btn" id="mobileCallBtn" type="button" title="بدء مكالمة صوتية" aria-label="بدء مكالمة صوتية" hidden><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2A19.8 19.8 0 0 1 11.19 18a19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.08 3.18 2 2 0 0 1 4.07 1h3a2 2 0 0 1 2 1.72c.12.9.33 1.78.62 2.63a2 2 0 0 1-.45 2.11L8 8.7a16 16 0 0 0 6 6l1.24-1.24a2 2 0 0 1 2.11-.45c.85.29 1.73.5 2.63.62A2 2 0 0 1 22 16.92Z"/></svg></button>
         <button class="icon-btn click-sound" id="pinsBtn" title="الرسائل المثبتة"><svg viewBox="0 0 24 24"><path d="m16 3 5 5-4 1-4 4 3 3-2 2-3-3-4 4-2-2 4-4-3-3 2-2 3 3 4-4 1-4Z"/></svg></button>
         <button class="icon-btn click-sound" id="membersToggleBtn" title="إظهار/إخفاء الأعضاء"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></button>
         <span class="pill" id="chatScopeLabel">general</span>
@@ -687,7 +678,6 @@ button{border:0}
   <div class="call-controls">
     <button id="callMicBtn" type="button" aria-label="كتم الميكروفون" title="كتم الميكروفون"><svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/></svg></button>
     <button id="callDeafenBtn" type="button" aria-label="كتم السماعة" title="كتم السماعة"><svg viewBox="0 0 24 24"><path d="M3 14v-3a9 9 0 0 1 18 0v3M3 14h4v7H5a2 2 0 0 1-2-2v-5Zm18 0h-4v7h2a2 2 0 0 0 2-2v-5Z"/></svg></button>
-    <button id="callShareBtn" type="button" aria-label="مشاركة الشاشة" title="مشاركة الشاشة"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></svg></button>
     <button class="end-call" id="callEndBtn" type="button" aria-label="إنهاء المكالمة" title="إنهاء المكالمة"><svg viewBox="0 0 24 24"><path d="M3 14v-3a9 9 0 0 1 18 0v3M3 14h4v6H5a2 2 0 0 1-2-2v-4Zm18 0h-4v6h2a2 2 0 0 1 2 2v-4Z"/><path d="m4 4 16 16"/></svg></button>
   </div>
 </section>
@@ -933,7 +923,8 @@ function loadState() {
       unreadCounts: raw.unreadCounts || {},
       customProfile: raw.customProfile || null
     };
-  } catch {
+  } catch (error) {
+    console.error("Local workspace state read error:", error);
     return structuredClone(defaultState);
   }
 }
@@ -976,17 +967,40 @@ let walletUnsubscribe = null;
 let requestUnsubscribe = null;
 let walletHistoryUnsubscribe = null;
 let callRoomId = null;
-let callRoomName = "";
 let callLocalStream = null;
-let callScreenStream = null;
 let callPeers = new Map();
 let callUnsubscribers = [];
 let callMuted = false;
 let callDeafened = false;
 let callAudioContext = null;
-let callAnalyser = null;
 let callAnimationFrame = 0;
 let callOperationToken = 0;
+let callSessionId = null;
+let callParticipantsUnsubscribe = null;
+let callSignalsUnsubscribe = null;
+let callParticipantSessions = new Map();
+let callPendingSignals = new Map();
+let callPendingCandidates = new Map();
+let callAudioElements = new Map();
+let callAnalysers = new Map();
+let callHeartbeatTimer = null;
+
+function getActiveCallTarget() {
+  try {
+    if (currentUser.uid === "guest") return null;
+    if (viewMode === "dm" && dmUser?.uid && currentUser.uid !== "guest") {
+      return { roomId: "dm_" + [currentUser.uid, dmUser.uid].sort().join("_"), name: dmUser.name || "محادثة خاصة" };
+    }
+    const channel = getActiveChannelObj();
+    if (viewMode === "server" && activeServerId && channel) {
+      return { roomId: encodeURIComponent(activeServerId + "__" + channel.id), name: channel.name || "مكالمة QIVEX" };
+    }
+    return null;
+  } catch (error) {
+    console.error("Call target lookup error:", error);
+    return null;
+  }
+}
 
 function switchUserState(user) {
   try {
@@ -1153,7 +1167,11 @@ const chatInput = document.getElementById("chatInput");
 const chatSend = document.getElementById("chatSend");
 
 function saveState() {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (error) {
+    console.error("Local workspace state save error:", error);
+  }
 }
 
 function getActiveServer() {
@@ -1360,7 +1378,9 @@ function renderMember() {
       ? {
           uid, username, photoURL, email: currentUser.email, status: currentStatus,
           about: state.customProfile?.about, bannerColor: state.customProfile?.bannerColor,
-          isPermanentFounderVerified: isFounderEmail(currentUser.email), isVerified: isFounderEmail(currentUser.email)
+          isPermanentFounderVerified: isFounderEmail(currentUser.email),
+          isVerified: isFounderEmail(currentUser.email) || isVerifiedProfile(state.customProfile, currentUser.email),
+          verificationExpiresAt: state.customProfile?.verificationExpiresAt
         }
       : profileCache[uid] || { uid, username: "عضو QIVEX", status: "غير متصل" };
     if (uid === srv?.ownerId || isFounderEmail(member.email)) member.role = "المؤسسون";
@@ -1508,6 +1528,8 @@ function showMiniProfile(member, anchor) {
           senderUid: currentUser.uid,
           senderEmail: (currentUser.email || "").toLowerCase(),
           isVerified: isFounderEmail(currentUser.email) || isVerifiedProfile(state.customProfile, currentUser.email),
+          isPermanentFounderVerified: isFounderEmail(currentUser.email),
+          verificationExpiresAt: state.customProfile?.verificationExpiresAt || null,
           username, photoURL, createdAt: serverTimestamp()
         });
       } catch (error) {
@@ -2127,6 +2149,7 @@ function showWorkspace(user) {
   document.getElementById("userName").textContent = username;
   document.getElementById("userHandle").textContent = "@" + (currentUser.email?.split("@")[0] || username);
   setAvatarElement(document.getElementById("userAvatarWrap"), username, photoURL);
+  if (user) saveCurrentAccount();
   updateCurrentUserBadge();
   renderSavedAccounts();
   renderAll();
@@ -2138,6 +2161,7 @@ function showWorkspace(user) {
   window.__qivexAppReady = true;
   if (user) {
     currentStatus = "متصل";
+    startAdminSubscriptions();
     syncUserProfile(user);
     handleInvite(user).finally(() => {
       try {
@@ -2149,6 +2173,9 @@ function showWorkspace(user) {
       console.error("Workspace startup task error:", error);
     });
   } else {
+    stopAdminSubscriptions();
+    document.getElementById("adminSettingsTab").hidden = true;
+    document.getElementById("walletPanel").hidden = true;
     subscribeToMessages();
   }
   } catch (error) {
@@ -2199,6 +2226,10 @@ async function syncUserProfile(user) {
     updateCurrentUserBadge();
     updateVerificationPreview();
     setStatusIndicator(currentStatus);
+    saveCurrentAccount();
+    profileLookupDone.clear();
+    profileCache = {};
+    startAdminSubscriptions();
     await loadFriends(user);
     renderAll();
   } catch (error) {
@@ -2230,7 +2261,730 @@ function updateVerificationPreview() {
   }
 }
 
+function setAdminStatus(message, isError = false) {
+  try {
+    const status = document.getElementById("adminStatus");
+    if (status) {
+      status.textContent = message;
+      status.style.color = isError ? "#fca5a5" : "#a1a1aa";
+    }
+  } catch (error) {
+    console.error("Admin status update error:", error);
+  }
+}
+
+function setWalletStatus(message, isError = false) {
+  try {
+    const status = document.getElementById("walletStatus");
+    if (status) {
+      status.textContent = message;
+      status.style.color = isError ? "#fca5a5" : "#a1a1aa";
+    }
+  } catch (error) {
+    console.error("Wallet status update error:", error);
+  }
+}
+
+function stopAdminSubscriptions() {
+  try {
+    [requestUnsubscribe, walletUnsubscribe, walletHistoryUnsubscribe].forEach(unsubscribe => {
+      if (unsubscribe) unsubscribe();
+    });
+    requestUnsubscribe = null;
+    walletUnsubscribe = null;
+    walletHistoryUnsubscribe = null;
+  } catch (error) {
+    console.error("Admin listener cleanup error:", error);
+  }
+}
+
+function renderVerificationRequests(snapshot) {
+  try {
+    const list = document.getElementById("verificationRequestsList");
+    if (!list) return;
+    list.replaceChildren();
+    const requests = snapshot.docs.map(item => ({ id: item.id, ...item.data() }));
+    requests.sort((a, b) => createdAtToMillis(b.createdAt) - createdAtToMillis(a.createdAt));
+    if (!requests.length) {
+      list.textContent = "لا توجد طلبات توثيق معلّقة.";
+      return;
+    }
+    requests.forEach(request => {
+      const row = document.createElement("div");
+      row.className = "admin-item";
+      const info = document.createElement("div");
+      info.className = "admin-item-info";
+      const name = document.createElement("strong");
+      name.textContent = request.username || "عضو QIVEX";
+      const email = document.createElement("small");
+      email.textContent = (request.email || "") + " · " + VERIFICATION_PRICE + " ر.س / 30 يوماً";
+      info.append(name, email);
+      const actions = document.createElement("div");
+      actions.className = "admin-item-actions";
+      [["قبول", "approve"], ["رفض", "reject"]].forEach(([label, action]) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = label;
+        if (action === "reject") button.className = "reject";
+        button.addEventListener("click", () => {
+          button.disabled = true;
+          reviewVerificationRequest(request, action === "approve")
+            .catch(error => {
+              console.error("Verification review error:", error);
+              setAdminStatus("تعذرت معالجة الطلب. تحقق من صلاحيات Firestore.", true);
+            })
+            .finally(() => { button.disabled = false; });
+        });
+        actions.append(button);
+      });
+      row.append(info, actions);
+      list.append(row);
+    });
+  } catch (error) {
+    console.error("Verification request rendering error:", error);
+  }
+}
+
+async function reviewVerificationRequest(request, approve) {
+  try {
+    if (!isFounderEmail(currentUser.email) || !db) throw new Error("غير مخوّل لإدارة طلبات التوثيق.");
+    const requestRef = doc(db, "verification_requests", request.id);
+    const profileRef = doc(db, "profiles", request.uid);
+    const userRef = doc(db, "users", request.uid);
+    const walletRef = doc(db, "wallet", "main");
+    await runTransaction(db, async transaction => {
+      const requestSnap = await transaction.get(requestRef);
+      if (!requestSnap.exists() || requestSnap.data().status !== "pending") {
+        throw new Error("تمت معالجة هذا الطلب مسبقاً.");
+      }
+      const requestData = requestSnap.data();
+      const profileSnap = approve ? await transaction.get(profileRef) : null;
+      const userSnap = approve ? await transaction.get(userRef) : null;
+      const walletSnap = approve ? await transaction.get(walletRef) : null;
+      const reviewData = {
+        status: approve ? "approved" : "rejected",
+        reviewedBy: currentUser.email,
+        reviewedAt: serverTimestamp()
+      };
+      if (!approve) {
+        transaction.update(requestRef, reviewData);
+        return;
+      }
+      if (!requestData.uid) throw new Error("طلب التوثيق لا يحتوي على معرّف حساب صالح.");
+      const expiresAt = Timestamp.fromDate(new Date(Date.now() + 30 * 24 * 60 * 60 * 1000));
+      const verification = {
+        isVerified: true,
+        isPermanentFounderVerified: false,
+        verificationExpiresAt: expiresAt,
+        updatedAt: serverTimestamp()
+      };
+      const profileData = profileSnap.exists() ? profileSnap.data() : {};
+      const userData = userSnap.exists() ? userSnap.data() : {};
+      transaction.set(profileRef, { ...profileData, uid: requestData.uid, ...verification }, { merge: true });
+      transaction.set(userRef, { ...userData, uid: requestData.uid, ...verification }, { merge: true });
+      transaction.update(requestRef, { ...reviewData, verificationExpiresAt: expiresAt });
+      const balance = Number(walletSnap?.data()?.balance || 0);
+      const earnings = Number(walletSnap?.data()?.totalEarnings || 0);
+      transaction.set(walletRef, {
+        balance: balance + VERIFICATION_PRICE,
+        totalEarnings: earnings + VERIFICATION_PRICE,
+        updatedAt: serverTimestamp()
+      }, { merge: true });
+    });
+    if (approve) {
+      profileLookupDone.delete(request.uid);
+      delete profileCache[request.uid];
+      renderMember();
+    }
+    setAdminStatus(approve ? "تم قبول الطلب وإضافة 110 ر.س إلى المحفظة." : "تم رفض طلب التوثيق.");
+  } catch (error) {
+    setAdminStatus(error.message || "تعذرت معالجة الطلب.", true);
+    throw error;
+  }
+}
+
+function renderWalletHistory(snapshot) {
+  try {
+    const list = document.getElementById("walletHistory");
+    if (!list) return;
+    list.replaceChildren();
+    snapshot.docs.forEach(item => {
+      const operation = item.data();
+      const row = document.createElement("div");
+      row.className = "wallet-operation";
+      const label = document.createElement("span");
+      label.textContent = operation.type === "withdrawal" ? "طلب سحب" : "إيداع";
+      const amount = document.createElement("span");
+      amount.textContent = Number(operation.amount || 0).toFixed(2) + " ر.س · " + (operation.status || "قيد المراجعة");
+      row.append(label, amount);
+      list.append(row);
+    });
+  } catch (error) {
+    console.error("Wallet history rendering error:", error);
+  }
+}
+
+function startAdminSubscriptions() {
+  try {
+    stopAdminSubscriptions();
+    const isFounder = isFounderEmail(currentUser.email);
+    const isOwner = isWalletOwner(currentUser.email);
+    document.getElementById("adminSettingsTab").hidden = !isFounder;
+    document.getElementById("walletPanel").hidden = !isOwner;
+    if (!isFounder || !db || currentUser.uid === "guest" || location.protocol === "file:") return;
+    requestUnsubscribe = onSnapshot(
+      query(collection(db, "verification_requests"), where("status", "==", "pending"), limit(50)),
+      renderVerificationRequests,
+      error => {
+        console.error("Verification requests listener error:", error);
+        setAdminStatus("تعذر تحميل الطلبات؛ تحقق من صلاحيات Firestore.", true);
+      }
+    );
+    if (!isOwner) return;
+    walletUnsubscribe = onSnapshot(doc(db, "wallet", "main"), snapshot => {
+      try {
+        const wallet = snapshot.exists() ? snapshot.data() : {};
+        document.getElementById("walletBalance").textContent = Number(wallet.balance || 0).toFixed(2) + " ر.س";
+        document.getElementById("walletEarnings").textContent = Number(wallet.totalEarnings || 0).toFixed(2) + " ر.س";
+      } catch (error) {
+        console.error("Wallet snapshot rendering error:", error);
+      }
+    }, error => {
+      console.error("Wallet listener error:", error);
+      setWalletStatus("تعذر تحميل المحفظة؛ تحقق من صلاحيات Firestore.", true);
+    });
+    walletHistoryUnsubscribe = onSnapshot(
+      query(collection(db, "wallet", "main", "withdrawals"), orderBy("createdAt", "desc"), limit(20)),
+      renderWalletHistory,
+      error => {
+        console.error("Wallet history listener error:", error);
+        setWalletStatus("تعذر تحميل سجل السحب.", true);
+      }
+    );
+  } catch (error) {
+    console.error("Admin subscriptions setup error:", error);
+    setAdminStatus("تعذر تهيئة لوحة الإدارة.", true);
+  }
+}
+
+async function requestWalletWithdrawal() {
+  try {
+    if (!isWalletOwner(currentUser.email) || !db || currentUser.uid === "guest") {
+      throw new Error("المحفظة متاحة لمالكها فقط.");
+    }
+    const input = document.getElementById("walletWithdrawAmount");
+    const amount = Number(input.value);
+    if (!Number.isFinite(amount) || amount <= 0) throw new Error("أدخل مبلغ سحب صالحاً.");
+    const walletRef = doc(db, "wallet", "main");
+    const withdrawalRef = doc(collection(db, "wallet", "main", "withdrawals"));
+    await runTransaction(db, async transaction => {
+      const walletSnap = await transaction.get(walletRef);
+      const balance = Number(walletSnap.data()?.balance || 0);
+      if (!walletSnap.exists() || amount > balance) throw new Error("الرصيد المتاح لا يكفي لهذا السحب.");
+      transaction.update(walletRef, {
+        balance: balance - amount,
+        updatedAt: serverTimestamp()
+      });
+      transaction.set(withdrawalRef, {
+        amount,
+        type: "withdrawal",
+        status: "pending",
+        requestedBy: currentUser.uid,
+        createdAt: serverTimestamp()
+      });
+    });
+    input.value = "";
+    setWalletStatus("تم تسجيل طلب السحب للمراجعة؛ لا يُنفّذ تحويل مالي تلقائياً.");
+  } catch (error) {
+    console.error("Wallet withdrawal request error:", error);
+    setWalletStatus(error.message || "تعذر تسجيل طلب السحب.", true);
+  }
+}
+
+async function submitVerificationRequest() {
+  try {
+    if (!db || currentUser.uid === "guest") throw new Error("سجّل الدخول لإرسال طلب التوثيق.");
+    if (isVerifiedProfile(state.customProfile, currentUser.email)) {
+      throw new Error("حسابك موثق بالفعل.");
+    }
+    const recentRequests = await getDocs(query(
+      collection(db, "verification_requests"),
+      where("uid", "==", currentUser.uid),
+      limit(20)
+    ));
+    if (recentRequests.docs.some(item => item.data().status === "pending")) {
+      throw new Error("لديك طلب توثيق معلّق بالفعل.");
+    }
+    await addDoc(collection(db, "verification_requests"), {
+      uid: currentUser.uid,
+      email: (currentUser.email || "").toLowerCase(),
+      username,
+      photoURL,
+      amount: VERIFICATION_PRICE,
+      status: "pending",
+      createdAt: serverTimestamp()
+    });
+    document.getElementById("verificationOrderStatus").textContent = "تم إرسال طلبك للإدارة.";
+  } catch (error) {
+    console.error("Verification request submission error:", error);
+    document.getElementById("verificationOrderStatus").textContent = error.message || "تعذر إرسال الطلب.";
+  }
+}
+
+function renderCallParticipant(uid, name, avatarUrl, local = false) {
+  try {
+    const grid = document.getElementById("callGrid");
+    let card = [...grid.children].find(item => item.dataset.callUid === uid);
+    if (!card) {
+      card = document.createElement("article");
+      card.className = "call-card";
+      card.dataset.callUid = uid;
+      const rings = document.createElement("div");
+      rings.className = "call-avatar-rings";
+      const avatar = document.createElement("div");
+      avatar.className = "avatar";
+      rings.append(avatar);
+      const title = document.createElement("h3");
+      const status = document.createElement("small");
+      status.textContent = local ? "أنت" : "متصل";
+      card.append(rings, title, status);
+      if (!local) {
+        const audio = document.createElement("audio");
+        audio.autoplay = true;
+        audio.playsInline = true;
+        audio.dataset.callAudioUid = uid;
+        card.append(audio);
+        callAudioElements.set(uid, audio);
+      }
+      grid.append(card);
+    }
+    card.querySelector("h3").textContent = name || "عضو QIVEX";
+    setAvatarElement(card.querySelector(".avatar"), name || ".", avatarUrl || DEFAULT_AVATAR_URL);
+    return card;
+  } catch (error) {
+    console.error("Call participant rendering error:", error);
+    return null;
+  }
+}
+
+function startCallActivityMonitor() {
+  try {
+    if (callAnimationFrame) cancelAnimationFrame(callAnimationFrame);
+    const tick = () => {
+      try {
+        callAnalysers.forEach((monitor, uid) => {
+          monitor.analyser.getByteTimeDomainData(monitor.samples);
+          let energy = 0;
+          for (const sample of monitor.samples) {
+            const value = (sample - 128) / 128;
+            energy += value * value;
+          }
+          const card = [...document.getElementById("callGrid").children].find(item => item.dataset.callUid === uid);
+          if (card) card.classList.toggle("speaking", Math.sqrt(energy / monitor.samples.length) > 0.035);
+        });
+        callAnimationFrame = requestAnimationFrame(tick);
+      } catch (error) {
+        console.error("Call activity monitor error:", error);
+      }
+    };
+    callAnimationFrame = requestAnimationFrame(tick);
+  } catch (error) {
+    console.error("Call activity monitor setup error:", error);
+  }
+}
+
+function monitorCallStream(uid, stream) {
+  try {
+    if (!callAudioContext || !stream?.getAudioTracks().length) return;
+    const analyser = callAudioContext.createAnalyser();
+    analyser.fftSize = 256;
+    callAudioContext.createMediaStreamSource(stream).connect(analyser);
+    callAnalysers.set(uid, { analyser, samples: new Uint8Array(analyser.fftSize) });
+  } catch (error) {
+    console.error("Call stream monitor error:", error);
+  }
+}
+
+async function sendCallSignal(uid, sessionId, type, details) {
+  try {
+    if (!callRoomId || !callSessionId) return;
+    await addDoc(collection(db, "callRooms", callRoomId, "signals"), {
+      from: currentUser.uid,
+      to: uid,
+      type,
+      fromSessionId: callSessionId,
+      toSessionId: sessionId,
+      ...details,
+      createdAt: serverTimestamp()
+    });
+  } catch (error) {
+    console.error("WebRTC signal send error:", error);
+    throw error;
+  }
+}
+
+function createCallPeer(uid, sessionId) {
+  try {
+    const peer = new RTCPeerConnection({
+      iceServers: [{ urls: "stun:stun.l.google.com:19302" }]
+    });
+    callPeers.set(uid, peer);
+    callLocalStream.getTracks().forEach(track => peer.addTrack(track, callLocalStream));
+    peer.onicecandidate = event => {
+      if (!event.candidate) return;
+      sendCallSignal(uid, sessionId, "candidate", { candidate: event.candidate.toJSON() })
+        .catch(error => console.error("WebRTC candidate signaling error:", error));
+    };
+    peer.ontrack = event => {
+      try {
+        const stream = event.streams[0] || new MediaStream([event.track]);
+        const participant = callParticipantSessions.get(uid)?.profile || {};
+        renderCallParticipant(uid, participant.username, participant.photoURL);
+        const audio = callAudioElements.get(uid);
+        if (audio) {
+          audio.srcObject = stream;
+          audio.muted = callDeafened;
+          audio.play().catch(error => console.error("Remote audio playback error:", error));
+        }
+        monitorCallStream(uid, stream);
+      } catch (error) {
+        console.error("Remote audio setup error:", error);
+      }
+    };
+    peer.onconnectionstatechange = () => {
+      try {
+        if (peer.connectionState === "failed") {
+          document.getElementById("callStageStatus").textContent = "تعذر إنشاء الاتصال الصوتي.";
+        }
+      } catch (error) {
+        console.error("Call connection status error:", error);
+      }
+    };
+    return peer;
+  } catch (error) {
+    console.error("WebRTC peer setup error:", error);
+    throw error;
+  }
+}
+
+async function handleCallSignal(signal) {
+  try {
+    if (!callSessionId || signal.toSessionId !== callSessionId) return;
+    const participant = callParticipantSessions.get(signal.from);
+    if (!participant) {
+      const waiting = callPendingSignals.get(signal.from) || [];
+      waiting.push(signal);
+      callPendingSignals.set(signal.from, waiting);
+      return;
+    }
+    if (participant.sessionId !== signal.fromSessionId) return;
+    let peer = callPeers.get(signal.from);
+    if (signal.type === "offer") {
+      if (!peer) peer = createCallPeer(signal.from, signal.fromSessionId);
+      if (peer.remoteDescription) return;
+      await peer.setRemoteDescription(new RTCSessionDescription(signal.description));
+      const candidates = callPendingCandidates.get(signal.from) || [];
+      for (const candidate of candidates) await peer.addIceCandidate(new RTCIceCandidate(candidate));
+      callPendingCandidates.delete(signal.from);
+      const answer = await peer.createAnswer();
+      await peer.setLocalDescription(answer);
+      await sendCallSignal(signal.from, signal.fromSessionId, "answer", { description: peer.localDescription.toJSON() });
+    } else if (signal.type === "answer" && peer && !peer.remoteDescription) {
+      await peer.setRemoteDescription(new RTCSessionDescription(signal.description));
+      const candidates = callPendingCandidates.get(signal.from) || [];
+      for (const candidate of candidates) await peer.addIceCandidate(new RTCIceCandidate(candidate));
+      callPendingCandidates.delete(signal.from);
+    } else if (signal.type === "candidate") {
+      if (!peer || !peer.remoteDescription) {
+        const candidates = callPendingCandidates.get(signal.from) || [];
+        candidates.push(signal.candidate);
+        callPendingCandidates.set(signal.from, candidates);
+      } else {
+        await peer.addIceCandidate(new RTCIceCandidate(signal.candidate));
+      }
+    }
+  } catch (error) {
+    console.error("WebRTC signal processing error:", error);
+    document.getElementById("callStageStatus").textContent = "حدث خطأ أثناء إعداد الاتصال الصوتي.";
+  }
+}
+
+function closeCallPeer(uid) {
+  try {
+    const peer = callPeers.get(uid);
+    if (peer) peer.close();
+    callPeers.delete(uid);
+    callAnalysers.delete(uid);
+    callAudioElements.delete(uid);
+    callParticipantSessions.delete(uid);
+    callPendingSignals.delete(uid);
+    callPendingCandidates.delete(uid);
+    const card = [...document.getElementById("callGrid").children].find(item => item.dataset.callUid === uid);
+    if (card) card.remove();
+  } catch (error) {
+    console.error("WebRTC peer cleanup error:", error);
+  }
+}
+
+async function startVoiceCall() {
+  try {
+    const target = getActiveCallTarget();
+    if (!target || currentUser.uid === "guest" || !db) {
+      alert("سجّل الدخول واختر محادثة أو قناة لبدء المكالمة.");
+      return;
+    }
+    if (callRoomId === target.roomId) {
+      document.getElementById("callStage").classList.add("open");
+      return;
+    }
+    await stopVoiceCall();
+    if (!navigator.mediaDevices?.getUserMedia || !window.RTCPeerConnection) {
+      throw new Error("المكالمات الصوتية غير مدعومة في هذا المتصفح.");
+    }
+    const operation = ++callOperationToken;
+    callRoomId = target.roomId;
+    callSessionId = window.crypto?.randomUUID
+      ? window.crypto.randomUUID()
+      : Date.now().toString(36) + Math.random().toString(36).slice(2);
+    document.getElementById("callStageTitle").textContent = "مكالمة QIVEX — " + target.name;
+    document.getElementById("callStageStatus").textContent = "جارٍ طلب إذن الميكروفون...";
+    document.getElementById("callGrid").replaceChildren();
+    document.getElementById("callStage").classList.add("open");
+    callLocalStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+    if (operation !== callOperationToken) {
+      callLocalStream.getTracks().forEach(track => track.stop());
+      callLocalStream = null;
+      return;
+    }
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (AudioContextClass) {
+      callAudioContext = new AudioContextClass();
+      await callAudioContext.resume();
+    }
+    renderCallParticipant(currentUser.uid, username, photoURL, true);
+    monitorCallStream(currentUser.uid, callLocalStream);
+    startCallActivityMonitor();
+    callMuted = false;
+    callDeafened = false;
+    document.getElementById("callMicBtn").classList.remove("muted");
+    document.getElementById("callDeafenBtn").classList.remove("muted");
+    const participantRef = doc(db, "callRooms", callRoomId, "participants", currentUser.uid);
+    await setDoc(participantRef, {
+      uid: currentUser.uid,
+      username,
+      photoURL,
+      sessionId: callSessionId,
+      joinedAt: serverTimestamp(),
+      lastSeenAt: serverTimestamp()
+    });
+    callParticipantsUnsubscribe = onSnapshot(
+      collection(db, "callRooms", callRoomId, "participants"),
+      snapshot => {
+        try {
+          const active = new Set();
+          snapshot.docs.forEach(item => {
+            if (item.id === currentUser.uid) return;
+            const profile = item.data();
+            const lastSeen = profile.lastSeenAt?.toMillis?.() || profile.joinedAt?.toMillis?.() || 0;
+            if (lastSeen && Date.now() - lastSeen > 45000) return;
+            active.add(item.id);
+            const previous = callParticipantSessions.get(item.id);
+            if (previous && previous.sessionId !== profile.sessionId) closeCallPeer(item.id);
+            callParticipantSessions.set(item.id, { sessionId: profile.sessionId, profile });
+            renderCallParticipant(item.id, profile.username, profile.photoURL);
+            const pending = callPendingSignals.get(item.id) || [];
+            callPendingSignals.delete(item.id);
+            pending.forEach(signal => { handleCallSignal(signal).catch(error => console.error("Queued signal error:", error)); });
+            if (currentUser.uid < item.id && !callPeers.has(item.id)) {
+              const peer = createCallPeer(item.id, profile.sessionId);
+              peer.createOffer()
+                .then(offer => peer.setLocalDescription(offer))
+                .then(() => sendCallSignal(item.id, profile.sessionId, "offer", { description: peer.localDescription.toJSON() }))
+                .catch(error => console.error("WebRTC offer setup error:", error));
+            }
+          });
+          [...callPeers.keys()].forEach(uid => {
+            if (!active.has(uid)) closeCallPeer(uid);
+          });
+        } catch (error) {
+          console.error("Call participants update error:", error);
+        }
+      },
+      error => {
+        console.error("Call participants listener error:", error);
+        document.getElementById("callStageStatus").textContent = "تعذر تحميل المشاركين في المكالمة.";
+      }
+    );
+    callSignalsUnsubscribe = onSnapshot(
+      query(collection(db, "callRooms", callRoomId, "signals"), where("to", "==", currentUser.uid)),
+      snapshot => {
+        snapshot.docChanges().forEach(change => {
+          if (change.type !== "added") return;
+          const signal = { id: change.doc.id, ...change.doc.data() };
+          handleCallSignal(signal).catch(error => console.error("Incoming WebRTC signal error:", error));
+        });
+      },
+      error => {
+        console.error("Call signaling listener error:", error);
+        document.getElementById("callStageStatus").textContent = "تعذر تهيئة إشارات المكالمة.";
+      }
+    );
+    callHeartbeatTimer = setInterval(() => {
+      updateDoc(participantRef, { lastSeenAt: serverTimestamp() }).catch(error => console.error("Call presence update error:", error));
+    }, 20000);
+    voiceConnected = true;
+    voiceChannelName = target.name;
+    updateVoiceStatus();
+    document.getElementById("callStageStatus").textContent = "متصل — بانتظار المشاركين";
+  } catch (error) {
+    console.error("Voice call start error:", error);
+    document.getElementById("callStageStatus").textContent = error.message || "تعذر بدء المكالمة.";
+    alert(error.message || "تعذر بدء المكالمة الصوتية. تحقق من إذن الميكروفون.");
+    await stopVoiceCall();
+  }
+}
+
+async function stopVoiceCall() {
+  try {
+    ++callOperationToken;
+    if (callParticipantsUnsubscribe) callParticipantsUnsubscribe();
+    if (callSignalsUnsubscribe) callSignalsUnsubscribe();
+    callParticipantsUnsubscribe = null;
+    callSignalsUnsubscribe = null;
+    if (callHeartbeatTimer) clearInterval(callHeartbeatTimer);
+    callHeartbeatTimer = null;
+    if (callAnimationFrame) cancelAnimationFrame(callAnimationFrame);
+    callAnimationFrame = 0;
+    [...callPeers.keys()].forEach(closeCallPeer);
+    if (callLocalStream) callLocalStream.getTracks().forEach(track => track.stop());
+    callLocalStream = null;
+    callAudioElements.clear();
+    callAnalysers.clear();
+    callParticipantSessions.clear();
+    callPendingSignals.clear();
+    callPendingCandidates.clear();
+    if (callRoomId && currentUser.uid !== "guest" && db) {
+      try {
+        await deleteDoc(doc(db, "callRooms", callRoomId, "participants", currentUser.uid));
+      } catch (error) {
+        console.error("Call presence cleanup error:", error);
+      }
+    }
+    if (callAudioContext) await callAudioContext.close().catch(error => console.error("Call audio cleanup error:", error));
+    callAudioContext = null;
+    callRoomId = null;
+    callSessionId = null;
+    voiceConnected = false;
+    voiceChannelName = "";
+    updateVoiceStatus();
+    document.getElementById("callStage").classList.remove("open");
+    document.getElementById("callGrid").replaceChildren();
+  } catch (error) {
+    console.error("Voice call cleanup error:", error);
+  }
+}
+
+document.getElementById("subscribeVerificationBtn").addEventListener("click", () => {
+  try {
+    document.getElementById("verificationOrderStatus").textContent = "";
+    document.getElementById("verificationOrderModal").classList.add("open");
+  } catch (error) {
+    console.error("Verification modal open error:", error);
+  }
+});
+document.getElementById("cancelVerificationOrderBtn").addEventListener("click", () => {
+  try { document.getElementById("verificationOrderModal").classList.remove("open"); }
+  catch (error) { console.error("Verification modal close error:", error); }
+});
+document.getElementById("verificationOrderForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  await submitVerificationRequest();
+});
+document.getElementById("requestWalletWithdrawalBtn").addEventListener("click", requestWalletWithdrawal);
+document.getElementById("callEndBtn").addEventListener("click", () => { stopVoiceCall().catch(error => console.error("Call end error:", error)); });
+document.getElementById("closeCallStageBtn").addEventListener("click", () => { stopVoiceCall().catch(error => console.error("Call close error:", error)); });
+document.getElementById("disconnectVoiceBtn").addEventListener("click", () => { stopVoiceCall().catch(error => console.error("Voice disconnect error:", error)); });
+document.getElementById("callMicBtn").addEventListener("click", () => {
+  try {
+    callMuted = !callMuted;
+    callLocalStream?.getAudioTracks().forEach(track => { track.enabled = !callMuted; });
+    document.getElementById("callMicBtn").classList.toggle("muted", callMuted);
+  } catch (error) {
+    console.error("Call microphone toggle error:", error);
+  }
+});
+document.getElementById("callDeafenBtn").addEventListener("click", () => {
+  try {
+    callDeafened = !callDeafened;
+    callAudioElements.forEach(audio => { audio.muted = callDeafened; });
+    document.getElementById("callDeafenBtn").classList.toggle("muted", callDeafened);
+  } catch (error) {
+    console.error("Call audio toggle error:", error);
+  }
+});
+document.getElementById("grantVerificationBtn").addEventListener("click", async () => {
+  try {
+    if (!isFounderEmail(currentUser.email) || !db) throw new Error("غير مخوّل.");
+    const email = document.getElementById("manualVerificationEmail").value.trim().toLowerCase();
+    const matches = await getDocs(query(collection(db, "profiles"), where("email", "==", email), limit(1)));
+    if (matches.empty) throw new Error("لم يُعثر على حساب بهذا البريد.");
+    const profileRef = matches.docs[0].ref;
+    const userRef = doc(db, "users", matches.docs[0].id);
+    const expires = Timestamp.fromDate(new Date(Date.now() + 30 * 24 * 60 * 60 * 1000));
+    await Promise.all([
+      setDoc(profileRef, { isVerified: true, isPermanentFounderVerified: false, verificationExpiresAt: expires }, { merge: true }),
+      setDoc(userRef, { uid: matches.docs[0].id, isVerified: true, isPermanentFounderVerified: false, verificationExpiresAt: expires }, { merge: true })
+    ]);
+    profileLookupDone.delete(matches.docs[0].id);
+    delete profileCache[matches.docs[0].id];
+    renderMember();
+    setAdminStatus("تم منح التوثيق لمدة 30 يوماً.");
+  } catch (error) {
+    console.error("Manual verification grant error:", error);
+    setAdminStatus(error.message || "تعذر منح التوثيق.", true);
+  }
+});
+document.getElementById("revokeVerificationBtn").addEventListener("click", async () => {
+  try {
+    if (!isFounderEmail(currentUser.email) || !db) throw new Error("غير مخوّل.");
+    const email = document.getElementById("manualVerificationEmail").value.trim().toLowerCase();
+    if (isFounderEmail(email)) throw new Error("لا يمكن سحب شارة المؤسسين الدائمة.");
+    const matches = await getDocs(query(collection(db, "profiles"), where("email", "==", email), limit(1)));
+    if (matches.empty) throw new Error("لم يُعثر على حساب بهذا البريد.");
+    await Promise.all([
+      setDoc(matches.docs[0].ref, { isVerified: false, isPermanentFounderVerified: false, verificationExpiresAt: null }, { merge: true }),
+      setDoc(doc(db, "users", matches.docs[0].id), {
+        uid: matches.docs[0].id,
+        isVerified: false,
+        isPermanentFounderVerified: false,
+        verificationExpiresAt: null
+      }, { merge: true })
+    ]);
+    profileLookupDone.delete(matches.docs[0].id);
+    delete profileCache[matches.docs[0].id];
+    renderMember();
+    setAdminStatus("تم سحب التوثيق.");
+  } catch (error) {
+    console.error("Manual verification revoke error:", error);
+    setAdminStatus(error.message || "تعذر سحب التوثيق.", true);
+  }
+});
+
+document.getElementById("mobileFriendToolbar").addEventListener("submit", event => {
+  try {
+    event.preventDefault();
+    const mobileInput = document.getElementById("mobileFriendInput");
+    document.getElementById("friendInput").value = mobileInput.value.trim();
+    document.getElementById("addFriendForm").requestSubmit();
+    mobileInput.value = "";
+  } catch (error) {
+    console.error("Mobile friend form error:", error);
+    alert("تعذرت إضافة الصديق.");
+  }
+});
+
 document.getElementById("friendsBtn").addEventListener("click", () => {
+  showMobileHomeView();
   closeMobileDrawers();
   viewMode = viewMode === "friends" ? "server" : "friends";
   renderAll();
@@ -2551,6 +3305,7 @@ function updateAvatarPreview() {
   preview.append(image);
 }
 document.getElementById("profileBannerColorInput").addEventListener("input", updateBannerPreview);
+document.getElementById("profileNameInput").addEventListener("input", updateVerificationPreview);
 document.querySelectorAll("[data-settings-tab]").forEach(button => button.addEventListener("click", () => {
   document.querySelectorAll("[data-settings-tab]").forEach(tab => tab.classList.toggle("active", tab === button));
   document.querySelectorAll("[data-settings-panel]").forEach(panel => { panel.hidden = panel.dataset.settingsPanel !== button.dataset.settingsTab; });
@@ -2610,6 +3365,7 @@ document.getElementById("profileImageInput").addEventListener("change", async ev
     const compressedPhoto = await compressAvatar(file);
     photoURL = compressedPhoto;
     state.customProfile = { ...(state.customProfile || {}), username, photoURL };
+    saveCurrentAccount();
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     } catch (error) {
@@ -2618,6 +3374,7 @@ document.getElementById("profileImageInput").addEventListener("change", async ev
     }
     setAvatarElement(document.getElementById("userAvatarWrap"), username, photoURL);
     updateAvatarPreview();
+    saveCurrentAccount();
     renderMember();
     document.querySelectorAll(".msg[data-sender-uid]").forEach(message => {
       if (message.dataset.senderUid === currentUser.uid) {
@@ -2628,7 +3385,7 @@ document.getElementById("profileImageInput").addEventListener("change", async ev
 
     if (db && currentUser.uid !== "guest") {
       try {
-        await setDoc(doc(db, "profiles", currentUser.uid), {
+        const profileData = {
           uid: currentUser.uid,
           username,
           email: (currentUser.email || "").toLowerCase(),
@@ -2637,8 +3394,19 @@ document.getElementById("profileImageInput").addEventListener("change", async ev
           bannerColor: state.customProfile.bannerColor || "#6366f1",
           about: state.customProfile.about || "",
           status: currentStatus,
-          lastSeenAt: serverTimestamp()
-        }, { merge: true });
+          lastSeenAt: serverTimestamp(),
+          isPermanentFounderVerified: isFounderEmail(currentUser.email),
+          isVerified: isFounderEmail(currentUser.email) || isVerifiedProfile(state.customProfile, currentUser.email),
+          verificationExpiresAt: state.customProfile.verificationExpiresAt || null
+        };
+        await Promise.all([
+          setDoc(doc(db, "profiles", currentUser.uid), profileData, { merge: true }),
+          setDoc(doc(db, "users", currentUser.uid), {
+            ...profileData,
+            lastSeen: serverTimestamp(),
+            updatedAt: serverTimestamp()
+          }, { merge: true })
+        ]);
       } catch (error) {
         console.error("Avatar Firestore sync error:", error);
         status.textContent = "حُفظت الصورة محلياً لكن تعذرت مزامنتها مع Firebase.";
@@ -2667,11 +3435,22 @@ document.getElementById("profileForm").addEventListener("submit", async e => {
   const nextStatus = document.getElementById("profileStatusInput").value;
   if (auth?.currentUser) {
     try {
-      await setDoc(doc(db, "profiles", auth.currentUser.uid), {
+      const profileData = {
         uid: auth.currentUser.uid, username: nextName, email: (auth.currentUser.email || "").toLowerCase(),
         photoURL: nextPhoto, bannerURL: "", bannerColor: nextBannerColor, about: nextAbout,
-        status: nextStatus, lastSeenAt: serverTimestamp()
-      }, { merge: true });
+        status: nextStatus, lastSeenAt: serverTimestamp(),
+        isPermanentFounderVerified: isFounderEmail(auth.currentUser.email),
+        isVerified: isFounderEmail(auth.currentUser.email) || isVerifiedProfile(state.customProfile, auth.currentUser.email),
+        verificationExpiresAt: state.customProfile?.verificationExpiresAt || null
+      };
+      await Promise.all([
+        setDoc(doc(db, "profiles", auth.currentUser.uid), profileData, { merge: true }),
+        setDoc(doc(db, "users", auth.currentUser.uid), {
+          ...profileData,
+          lastSeen: serverTimestamp(),
+          updatedAt: serverTimestamp()
+        }, { merge: true })
+      ]);
       await updateProfile(auth.currentUser, { displayName: nextName });
     } catch (error) {
       console.error("Profile update error:", error);
@@ -2682,13 +3461,23 @@ document.getElementById("profileForm").addEventListener("submit", async e => {
   username = nextName;
   photoURL = nextPhoto;
   currentStatus = nextStatus;
-  state.customProfile = { username: nextName, photoURL: nextPhoto, bannerURL: "", bannerColor: nextBannerColor, about: nextAbout };
+  state.customProfile = {
+    ...(state.customProfile || {}),
+    username: nextName,
+    photoURL: nextPhoto,
+    bannerURL: "",
+    bannerColor: nextBannerColor,
+    about: nextAbout
+  };
   saveState();
+  saveCurrentAccount();
+  updateCurrentUserBadge();
   document.getElementById("userName").textContent = username;
   document.getElementById("userHandle").textContent = "@" + (currentUser.email?.split("@")[0] || username);
   setAvatarElement(document.getElementById("userAvatarWrap"), username, photoURL);
   setStatusIndicator(currentStatus);
   renderMember();
+  updateVerificationPreview();
   profileModal.classList.remove("open");
 });
 
@@ -2817,6 +3606,8 @@ chatForm.addEventListener("submit", async e => {
       senderUid: currentUser.uid,
       senderEmail: (currentUser.email || "").toLowerCase(),
       isVerified: isFounderEmail(currentUser.email) || isVerifiedProfile(state.customProfile, currentUser.email),
+      isPermanentFounderVerified: isFounderEmail(currentUser.email),
+      verificationExpiresAt: state.customProfile?.verificationExpiresAt || null,
       ...(viewMode === "dm" && dmUser?.uid ? { recipientUid: dmUser.uid } : {}),
       username,
       photoURL,
@@ -2839,7 +3630,13 @@ chatForm.addEventListener("submit", async e => {
 
 document.getElementById("logoutBtn").addEventListener("click", async () => {
   try {
+    saveCurrentAccount();
+    stopAdminSubscriptions();
+    await stopVoiceCall();
     if (unsubscribeMessages) unsubscribeMessages();
+    if (unsubscribeServers) unsubscribeServers();
+    notificationsUnsubscribers.forEach(unsubscribe => unsubscribe());
+    notificationsUnsubscribers.clear();
     if (auth) await signOut(auth);
     window.location.replace("./auth.html");
   } catch (err) {
