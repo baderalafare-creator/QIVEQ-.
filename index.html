@@ -429,18 +429,20 @@ try {
         if (navigating) return;
         navigating = true;
         if (loader) loader.classList.add("show");
-        const destination = new URL(this.getAttribute("href"), window.location.href);
+        const destination = this.getAttribute("href");
         setTimeout(() => {
           try {
-            window.location.assign(destination.href);
+            window.location.assign(destination);
           } catch (error) {
             console.error("Navigation error:", error);
             navigating = false;
+            if (loader) loader.classList.remove("show");
           }
         }, 2000);
       } catch (error) {
         console.error("Navigation setup error:", error);
         navigating = false;
+        if (loader) loader.classList.remove("show");
       }
     });
   });
@@ -475,35 +477,6 @@ try {
   }
 } catch (error) {
   console.error("Landing page initialization error:", error);
-}
-</script>
-
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-
-const firebaseConfig = {
-  apiKey: "AIzaSyCE0UgZsF6RJPhqy7Woc-pfOS3kKRNOG_0",
-  authDomain: "qivex-32255.firebaseapp.com",
-  projectId: "qivex-32255",
-  storageBucket: "qivex-32255.firebasestorage.app",
-  messagingSenderId: "602064709374",
-  appId: "1:602064709374:web:e40c35e4fcb9bfd7a3e7af",
-  measurementId: "G-ZF6GBMP2X9"
-};
-try {
-  const app = initializeApp(firebaseConfig);
-  onAuthStateChanged(getAuth(app), user => {
-    try {
-      if (user) window.location.replace("./app.html");
-    } catch (error) {
-      console.error("Authenticated redirect error:", error);
-    }
-  }, error => {
-    console.error("Firebase auth state error:", error);
-  });
-} catch (error) {
-  console.error("Firebase initialization error:", error);
 }
 </script>
 

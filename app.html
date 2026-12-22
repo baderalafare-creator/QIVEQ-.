@@ -21,6 +21,22 @@
   --green:#23a55a;
   --danger:#da373c;
 }
+
+function getActiveCallTarget() {
+  try {
+    if (viewMode === "dm" && dmUser?.uid && currentUser.uid !== "guest") {
+      return { roomId: "dm_" + [currentUser.uid, dmUser.uid].sort().join("_"), name: dmUser.name || "محادثة خاصة" };
+    }
+    const channel = getActiveChannelObj();
+    if (viewMode === "server" && activeServerId && channel) {
+      return { roomId: encodeURIComponent(activeServerId + "__" + channel.id), name: channel.name || "مكالمة QIVEX" };
+    }
+    return null;
+  } catch (error) {
+    console.error("Call target lookup error:", error);
+    return null;
+  }
+}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--rail);color:var(--text);font-family:'Tajawal',sans-serif;overflow:hidden}
 button,input,select{font:inherit}
@@ -407,6 +423,128 @@ button{border:0}
 .banner-colors{display:flex;gap:10px;align-items:center}
 .banner-swatch{width:28px;height:28px;border:2px solid transparent;border-radius:50%;padding:0;cursor:pointer}
 .banner-swatch.active{outline:2px solid #fff;outline-offset:2px}
+.verified-badge{display:inline-grid;width:17px;height:17px;vertical-align:-3px;margin-inline-start:5px;color:#3b82f6;filter:drop-shadow(0 0 5px #3b82f677)}
+.verified-badge svg{width:100%;height:100%;fill:currentColor}
+.verified-badge svg path:last-child{fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.user-name-row{display:flex;align-items:center;min-width:0}
+.user-name-row .verified-badge{flex:none}
+.showcase-card{margin:18px 0;padding:20px;border:1px solid #3b82f677;border-radius:14px;background:linear-gradient(145deg,#111827dd,#111113ee);box-shadow:0 0 28px #3b82f122,inset 0 1px #ffffff0c}
+.showcase-card h3{margin:0 0 14px;color:#dbeafe;font-size:17px}
+.verification-preview{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid #ffffff12;border-radius:10px;background:#09090b99}
+.verification-preview .avatar{width:48px;height:48px;flex:none}
+.verification-preview strong{display:flex;align-items:center;font-size:15px}
+.verification-preview small{display:block;color:#a1a1aa;font-size:12px}
+.showcase-benefits{display:grid;gap:10px;margin:16px 0;color:#d4d4d8;font-size:13px}
+.showcase-benefits div{display:flex;align-items:center;gap:9px}
+.showcase-benefits svg{width:18px;height:18px;flex:none;stroke:#60a5fa;fill:none;stroke-width:2}
+.verification-price{margin:14px 0;color:#bfdbfe;font-size:18px;font-weight:900}
+.verification-subscribe,.admin-action{border:0;border-radius:8px;padding:11px 14px;background:#2563eb;color:#fff;font-weight:800}
+.verification-subscribe{width:100%;background:linear-gradient(100deg,#2563eb,#6366f1)}
+.verification-note{color:#a1a1aa;font-size:12px;line-height:1.6}
+.admin-section{display:grid;gap:14px}
+.admin-card,.wallet-card{padding:16px;border:1px solid #303038;border-radius:10px;background:#111113}
+.admin-card h2,.wallet-card h2{margin:0 0 12px}
+.admin-list{display:grid;gap:8px}
+.admin-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;border:1px solid #27272a;border-radius:8px;background:#09090b}
+.admin-item-info{min-width:0;overflow-wrap:anywhere}
+.admin-item-info small{display:block;color:#a1a1aa}
+.admin-item-actions{display:flex;gap:6px;flex:none}
+.admin-item-actions button,.wallet-withdraw-form button{min-height:38px;border:0;border-radius:7px;padding:7px 10px;background:#2563eb;color:#fff}
+.admin-item-actions .reject{background:#7f1d1d}
+.admin-status{min-height:20px;color:#a1a1aa;font-size:12px}
+.admin-form,.wallet-withdraw-form{display:flex;gap:8px;flex-wrap:wrap}
+.admin-form input,.wallet-withdraw-form input{min-width:0;flex:1;background:#09090b;border:1px solid #27272a;border-radius:7px;padding:10px;color:#fff}
+.wallet-card{border-color:#d6a53b66;background:linear-gradient(145deg,#211b10,#111113)}
+.wallet-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+.wallet-metric{padding:12px;border-radius:8px;background:#09090b}
+.wallet-metric span,.wallet-metric strong{display:block}
+.wallet-metric span{color:#a1a1aa;font-size:12px}
+.wallet-metric strong{margin-top:5px;color:#facc15;font-size:19px}
+.wallet-history{display:grid;gap:6px;margin-top:12px}
+.wallet-operation{display:flex;justify-content:space-between;gap:8px;color:#d4d4d8;font-size:12px}
+.saved-account-list{display:grid;gap:8px;margin-top:12px}
+.saved-account{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid #27272a;border-radius:8px;background:#09090b}
+.saved-account .avatar{width:34px;height:34px;flex:none}
+.saved-account small{display:block;color:#a1a1aa}
+.saved-account-switch{margin-inline-start:auto;border:1px solid #3f3f46;border-radius:7px;padding:7px 10px;background:#27272a;color:#fff}
+.notification-toast{position:fixed;right:50%;bottom:22px;z-index:300;display:none;width:min(380px,calc(100vw - 24px));padding:12px 14px;border:1px solid #6366f166;border-radius:10px;background:#18181bee;box-shadow:0 14px 44px #000b;transform:translateX(50%);cursor:pointer}
+.notification-toast.visible{display:block;animation:toast-in .18s ease-out}
+.profile-save-toast{position:fixed;right:50%;bottom:22px;z-index:320;display:block;width:max-content;max-width:calc(100vw - 24px);padding:12px 18px;border:1px solid #22c55e88;border-radius:10px;background:#14532d;color:#dcfce7;box-shadow:0 12px 36px #0008;transform:translateX(50%);opacity:0;pointer-events:none;transition:opacity .18s ease}
+.profile-save-toast.visible{opacity:1}
+.notification-toast strong,.notification-toast span{display:block}
+.notification-toast span{margin-top:3px;color:#c4c4cc;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@keyframes toast-in{from{opacity:0;transform:translate(50%,10px)}to{opacity:1;transform:translate(50%,0)}}
+.unread-badge{min-width:20px;height:20px;margin-inline-start:auto;padding:0 6px;border-radius:10px;background:#dc2626;color:#fff;font-size:11px;font-weight:900;line-height:20px;text-align:center}
+.mobile-friend-toolbar{display:none}
+.mobile-bottom-nav,.mobile-notifications-view,#mobileBackBtn{display:none}
+.mobile-bottom-nav{position:fixed;right:0;bottom:0;left:0;z-index:60;grid-template-columns:repeat(3,minmax(0,1fr));height:calc(60px + env(safe-area-inset-bottom));padding:0 8px env(safe-area-inset-bottom);border-top:1px solid #27272a;background:#09090b}
+.mobile-bottom-nav button{display:flex;min-width:0;min-height:60px;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:0;background:transparent;color:#a1a1aa;font-size:11px;font-weight:700}
+.mobile-bottom-nav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8}
+.mobile-bottom-nav button.active{color:#a5b4fc}
+.mobile-bottom-nav .mobile-nav-label{position:relative}
+.mobile-notifications-view{position:absolute;inset:56px 0 0;z-index:5;overflow:auto;padding:18px 14px 80px;background:#18181b}
+.mobile-notifications-view h2{margin:0 0 12px}
+.mobile-notification-list{display:grid;gap:8px}
+.mobile-notification-item{display:grid;gap:4px;padding:12px;border:1px solid #27272a;border-radius:9px;background:#111113;text-align:right}
+.mobile-notification-item small{color:#a1a1aa}
+.call-stage{position:fixed;inset:0;z-index:250;display:none;grid-template-rows:auto 1fr auto;gap:18px;padding:24px;background:radial-gradient(ellipse at 50% 20%,#3730a344,#09090b 60%)}
+.call-stage.open{display:grid}
+.call-stage-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.call-stage-head h2{margin:0;font-size:18px}
+.call-stage-close{width:42px;height:42px;border:1px solid #ffffff24;border-radius:50%;background:#18181b}
+.call-stage-status{color:#a1a1aa;font-size:13px}
+.call-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));align-content:center;gap:14px;overflow:auto}
+.call-card{display:grid;justify-items:center;gap:10px;min-height:220px;padding:22px;border:1px solid #ffffff17;border-radius:18px;background:#111113cc;text-align:center}
+.call-avatar-rings{position:relative;display:grid;place-items:center;width:120px;height:120px}
+.call-avatar-rings::before,.call-avatar-rings::after{position:absolute;inset:0;border:1px solid #818cf866;border-radius:50%;content:"";animation:voice-ring 1.8s ease-out infinite}
+.call-avatar-rings::after{animation-delay:.9s}
+.call-card.speaking .call-avatar-rings::before,.call-card.speaking .call-avatar-rings::after{border-color:#60a5fa;box-shadow:0 0 20px #6366f166}
+.call-avatar-rings .avatar{width:82px;height:82px;border:4px solid #18181b}
+.call-card h3{margin:0;font-size:15px}
+.call-card small{color:#a1a1aa}
+@keyframes voice-ring{0%{transform:scale(.82);opacity:.85}100%{transform:scale(1.25);opacity:0}}
+.call-controls{display:flex;justify-content:center;gap:12px;padding:12px}
+.call-controls button{display:grid;place-items:center;width:52px;height:52px;border:1px solid #ffffff22;border-radius:50%;background:#27272a}
+.call-controls svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8}
+.call-controls .end-call{background:#dc2626}
+.verification-modal .modal{max-width:440px}
+.settings-content{max-height:100vh;padding-bottom:80px;overflow-y:auto}
+.settings-content::-webkit-scrollbar,.settings-nav::-webkit-scrollbar{width:6px}
+.settings-content::-webkit-scrollbar-thumb,.settings-nav::-webkit-scrollbar-thumb{background:#303036;border-radius:6px}
+@media(max-width:768px){
+  .mobile-bottom-nav{display:grid}
+  .shell{height:100dvh}
+  .servers,.sidebar{bottom:calc(60px + env(safe-area-inset-bottom));height:auto}
+  .shell:not(.mobile-chat-open):not(.mobile-notifications-open) .servers,
+  .shell:not(.mobile-chat-open):not(.mobile-notifications-open) .sidebar{transform:translateX(0)}
+  .shell.mobile-chat-open .servers,.shell.mobile-chat-open .sidebar,
+  .shell.mobile-notifications-open .servers,.shell.mobile-notifications-open .sidebar{transform:translateX(110%)!important}
+  .main{position:fixed;inset:0;z-index:45;width:100vw;height:100dvh;transform:translateX(-105%);transition:transform .22s ease}
+  .shell.mobile-chat-open .main,.shell.mobile-notifications-open .main{transform:translateX(0)}
+  .shell.mobile-chat-open .mobile-bottom-nav,.shell.mobile-notifications-open .mobile-bottom-nav,.shell.mobile-profile-open .mobile-bottom-nav{display:none}
+  .shell.mobile-chat-open #mobileBackBtn{display:grid;width:44px;height:44px;flex:none}
+  .shell.mobile-chat-open #mobileCallBtn{position:absolute;top:6px;right:59px;z-index:3;display:grid;width:44px;height:44px;flex:none;color:#34d399}
+  .shell.mobile-chat-open .top{position:relative;padding:0 9px 0 58px;gap:6px}
+  .shell.mobile-chat-open .top-left{min-width:0;flex:1;padding-right:44px}
+  .shell.mobile-chat-open .top-tools{flex:none}
+  .shell.mobile-chat-open .top-tools #pinsBtn,.shell.mobile-chat-open .top-tools #membersToggleBtn{display:none}
+  .shell.mobile-dms-mode .mobile-friend-toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;padding:10px}
+  .mobile-friend-toolbar input{min-width:0;height:44px;padding:0 10px;border:1px solid #27272a;border-radius:8px;background:#09090b;color:#f4f4f5;font-size:14px}
+  .mobile-friend-toolbar button{min-height:44px;padding:0 11px;border:0;border-radius:8px;background:#6366f1;color:#fff;font-size:12px;font-weight:800;white-space:nowrap}
+  .shell.mobile-notifications-open .mobile-notifications-view{display:block}
+  .shell.mobile-notifications-open .channel-welcome,.shell.mobile-notifications-open #chatMessages,
+  .shell.mobile-notifications-open .friends-view,.shell.mobile-notifications-open .composer-wrap{display:none!important}
+  .shell.mobile-profile-open .settings-screen{display:grid}
+  .settings-content{max-height:100dvh;padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+  .call-stage{padding:16px 12px calc(92px + env(safe-area-inset-bottom))}
+  .call-grid{grid-template-columns:minmax(0,1fr);align-content:start}
+  .call-card{min-height:170px}
+  .call-controls{position:fixed;right:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(50%)}
+  .call-controls button{width:58px;height:58px}
+  .notification-toast{bottom:calc(72px + env(safe-area-inset-bottom))}
+  .profileModal,.settings-screen .modal{min-height:100dvh}
+}
+@media(max-width:360px){.shell.mobile-dms-mode .mobile-friend-toolbar{grid-template-columns:1fr}.mobile-friend-toolbar button{width:100%}}
 </style>
 </head>
 <body>
@@ -436,7 +574,7 @@ button{border:0}
   <!-- Channels / Friends Sidebar -->
   <aside class="sidebar">
     <div class="side-head">
-      <div class="server-heading"><span id="sidebarTitle">مجتمع QIVEX الرسمي</span><span class="verified-mark" title="مجتمع موثق"><svg viewBox="0 0 24 24"><path d="m12 3 2.4 1.3 2.8-.2 1.3 2.5 2.4 1.5-.7 2.7.7 2.7-2.4 1.5-1.3 2.5-2.8-.2L12 21l-2.4-1.3-2.8.2-1.3-2.5-2.4-1.5.7-2.7-.7-2.7 2.4-1.5 1.3-2.5 2.8.2L12 3Z"/><path d="m8.5 12 2.2 2.2 4.8-4.8"/></svg></span></div>
+      <div class="server-heading"><span id="sidebarTitle">QIVEX</span><span class="verified-mark" title="مجتمع موثق"><svg viewBox="0 0 24 24"><path d="m12 3 2.4 1.3 2.8-.2 1.3 2.5 2.4 1.5-.7 2.7.7 2.7-2.4 1.5-1.3 2.5-2.8-.2L12 21l-2.4-1.3-2.8.2-1.3-2.5-2.4-1.5.7-2.7-.7-2.7 2.4-1.5 1.3-2.5 2.8.2L12 3Z"/><path d="m8.5 12 2.2 2.2 4.8-4.8"/></svg></span></div>
       <button class="icon-btn server-menu" id="serverMenuBtn" title="خيارات السيرفر" aria-label="خيارات السيرفر"><svg viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></svg></button>
       <div class="server-dropdown" id="serverDropdown">
         <button type="button" data-server-action="invite"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM19 8v6m3-3h-6"/></svg>دعوة أصدقاء</button>
@@ -449,6 +587,10 @@ button{border:0}
       <button class="side-tab" data-friends-tab="online">المتصلون</button>
       <button class="side-tab" data-friends-tab="add">إضافة</button>
     </div>
+    <form class="mobile-friend-toolbar" id="mobileFriendToolbar">
+      <input id="mobileFriendInput" type="text" autocomplete="email" placeholder="البريد أو اسم المستخدم..." aria-label="البريد أو اسم المستخدم" required>
+      <button type="submit">إضافة صديق +</button>
+    </form>
     <div class="side-body" id="channelsList"></div>
     <div class="user-panel">
       <button class="user-trigger" id="profileTrigger" title="تعديل الملف الشخصي">
@@ -457,7 +599,7 @@ button{border:0}
           <span class="user-status" id="statusDot" title="تغيير الحالة"></span>
         </div>
         <div class="user-meta">
-          <strong id="userName">تجربة</strong>
+          <strong class="user-name-row"><span id="userName">.</span><span id="currentUserVerifiedBadge" class="verified-badge" hidden aria-label="حساب موثق"></span></strong>
           <small id="userHandle">@qivex</small>
         </div>
       </button>
@@ -477,6 +619,7 @@ button{border:0}
   <!-- Main Chat / Friends Stage -->
   <main class="main">
     <header class="top">
+      <button class="icon-btn click-sound" id="mobileBackBtn" type="button" title="العودة" aria-label="العودة إلى المحادثات"><svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
       <button class="icon-btn click-sound" id="mobileMenuBtn" type="button" title="القنوات والسيرفرات" aria-label="فتح القنوات والسيرفرات"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
       <div class="top-left">
         <span class="hash nav-icon" id="topHash"><svg viewBox="0 0 24 24"><path d="M5 9h14M4 15h14M10 3 8 21m8-18-2 18"/></svg></span>
@@ -484,11 +627,15 @@ button{border:0}
       </div>
       <div class="top-tools">
         <label class="search-field"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input class="search-box" id="messageSearch" placeholder="بحث في الرسائل..." aria-label="بحث في الرسائل"></label>
+        <button class="icon-btn click-sound" id="mobileCallBtn" type="button" title="بدء مكالمة صوتية" aria-label="بدء مكالمة صوتية" hidden><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2A19.8 19.8 0 0 1 11.19 18a19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.08 3.18 2 2 0 0 1 4.07 1h3a2 2 0 0 1 2 1.72c.12.9.33 1.78.62 2.63a2 2 0 0 1-.45 2.11L8 8.7a16 16 0 0 0 6 6l1.24-1.24a2 2 0 0 1 2.11-.45c.85.29 1.73.5 2.63.62A2 2 0 0 1 22 16.92Z"/></svg></button>
         <button class="icon-btn click-sound" id="pinsBtn" title="الرسائل المثبتة"><svg viewBox="0 0 24 24"><path d="m16 3 5 5-4 1-4 4 3 3-2 2-3-3-4 4-2-2 4-4-3-3 2-2 3 3 4-4 1-4Z"/></svg></button>
         <button class="icon-btn click-sound" id="membersToggleBtn" title="إظهار/إخفاء الأعضاء"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></button>
         <span class="pill" id="chatScopeLabel">general</span>
       </div>
     </header>
+    <section class="mobile-notifications-view" id="mobileNotificationsView" aria-label="الإشعارات">
+      <h2>الإشعارات</h2><div class="mobile-notification-list" id="mobileNotificationList"></div>
+    </section>
 
     <section class="channel-welcome" id="channelWelcome">
       <div class="welcome-icon" id="welcomeIcon"><svg viewBox="0 0 24 24"><path d="M4 5h16v12H8l-4 4V5Z"/><path d="M8 9h8M8 13h5"/></svg></div>
@@ -528,6 +675,22 @@ button{border:0}
 </div>
 
 <div class="mini-card" id="miniCard"></div>
+<div class="notification-toast" id="notificationToast" role="status" aria-live="polite"><strong id="notificationToastSender"></strong><span id="notificationToastText"></span></div>
+<nav class="mobile-bottom-nav" id="mobileBottomNav" aria-label="التنقل">
+  <button type="button" id="mobileChatsTab" class="active"><svg viewBox="0 0 24 24"><path d="M4 5h16v12H8l-4 4V5Z"/><path d="M8 9h8M8 13h5"/></svg><span>المحادثات</span></button>
+  <button type="button" id="mobileNotificationsTab"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"/></svg><span class="mobile-nav-label">الإشعارات<span id="mobileNotificationBadge" class="unread-badge" hidden>0</span></span></button>
+  <button type="button" id="mobileProfileTab"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>الملف الشخصي</span></button>
+</nav>
+<section class="call-stage" id="callStage" aria-label="مكالمة QIVEX">
+  <header class="call-stage-head"><div><h2 id="callStageTitle">مكالمة QIVEX</h2><span class="call-stage-status" id="callStageStatus">جارٍ الاتصال...</span></div><button class="call-stage-close" id="closeCallStageBtn" type="button" aria-label="إغلاق المكالمة">×</button></header>
+  <div class="call-grid" id="callGrid"></div>
+  <div class="call-controls">
+    <button id="callMicBtn" type="button" aria-label="كتم الميكروفون" title="كتم الميكروفون"><svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/></svg></button>
+    <button id="callDeafenBtn" type="button" aria-label="كتم السماعة" title="كتم السماعة"><svg viewBox="0 0 24 24"><path d="M3 14v-3a9 9 0 0 1 18 0v3M3 14h4v7H5a2 2 0 0 1-2-2v-5Zm18 0h-4v7h2a2 2 0 0 0 2-2v-5Z"/></svg></button>
+    <button id="callShareBtn" type="button" aria-label="مشاركة الشاشة" title="مشاركة الشاشة"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></svg></button>
+    <button class="end-call" id="callEndBtn" type="button" aria-label="إنهاء المكالمة" title="إنهاء المكالمة"><svg viewBox="0 0 24 24"><path d="M3 14v-3a9 9 0 0 1 18 0v3M3 14h4v6H5a2 2 0 0 1-2-2v-4Zm18 0h-4v6h2a2 2 0 0 1 2 2v-4Z"/><path d="m4 4 16 16"/></svg></button>
+  </div>
+</section>
 
 <!-- Full-screen account settings -->
 <div class="modal-backdrop settings-screen" id="profileModal">
@@ -537,12 +700,16 @@ button{border:0}
       <button class="active" type="button" data-settings-tab="account">حسابي</button>
       <button type="button" data-settings-tab="profile">الملف الشخصي</button>
       <button type="button" data-settings-tab="appearance">المظهر والصوت</button>
+      <button type="button" data-settings-tab="admin" id="adminSettingsTab" hidden>لوحة إدارة QIVEX</button>
       <button type="button" class="logout-setting" id="logoutBtn">تسجيل الخروج</button>
     </nav>
-    <form class="settings-content" id="profileForm">
+    <form class="settings-content" id="profileForm" novalidate>
       <h1 id="settingsTitle">حسابي</h1>
       <section data-settings-panel="account">
         <div class="settings-account" id="settingsAccountSummary">حساب Firebase المرتبط</div>
+        <h2>الحسابات المحفوظة على هذا الجهاز</h2>
+        <div class="saved-account-list" id="savedAccountsList"></div>
+        <p class="verification-note">للتبديل، سجّل الخروج ثم أكمل تسجيل الدخول بالحساب المطلوب.</p>
       </section>
       <section data-settings-panel="profile" hidden>
         <h2>الملف الشخصي</h2>
@@ -559,7 +726,7 @@ button{border:0}
           </span>
         </div>
         <label class="settings-field">الاسم المعروض
-          <input type="text" id="profileNameInput" maxlength="40" required>
+          <input type="text" id="profileNameInput" maxlength="40">
         </label>
         <div class="settings-field">
           <span>الصورة الشخصية</span>
@@ -576,10 +743,24 @@ button{border:0}
         <label class="settings-field">الحالة
           <select id="profileStatusInput"><option>متصل</option><option>مشغول</option><option>خامل</option><option>غير متصل</option></select>
         </label>
+        <article class="showcase-card">
+          <h3>عضوية QIVEX الموثّقة</h3>
+          <div class="verification-preview"><div class="avatar" id="verificationPreviewAvatar"></div><div><strong><span id="verificationPreviewName">.</span><span class="verified-badge" aria-label="شارة توثيق زرقاء"><svg viewBox="0 0 24 24"><path d="m12 2 2.5 1.8 3.1-.1 1.1 2.9 2.6 1.7-.8 3.1.8 3.1-2.6 1.7-1.1 2.9-3.1-.1L12 22l-2.5-1.8-3.1.1-1.1-2.9-2.6-1.7.8-3.1-.8-3.1 2.6-1.7 1.1-2.9 3.1.1L12 2Z"/><path d="m8.5 12.2 2.2 2.2 4.8-4.8"/></svg></span></strong><small>معاينة مباشرة لملفك</small></div></div>
+          <div class="showcase-benefits"><div><svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg>شارة التوثيق في الرسائل والمجتمعات</div><div><svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg>تخصيص الملف الشخصي وألوان الغلاف</div><div><svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg>أولوية الظهور للمبدعين</div></div>
+          <div class="verification-price">110 ر.س / شهرياً</div>
+          <button type="button" class="verification-subscribe" id="subscribeVerificationBtn">اشترك وفعّل التوثيق الأزرق الآن</button>
+          <p class="verification-note">إرسال الطلب لا يخصم المبلغ؛ اعتماد الطلب من الإدارة يسجّل الاشتراك لمدة 30 يوماً.</p>
+        </article>
       </section>
       <section data-settings-panel="appearance" hidden>
         <h2>المظهر والصوت</h2>
         <div class="settings-account">مظهر QIVEX الفحمـي — مستوى الصوت وحالة المايك تُدار من لوحة المستخدم.</div>
+      </section>
+      <section data-settings-panel="admin" id="adminPanel" class="admin-section" hidden>
+        <h2>لوحة إدارة QIVEX</h2>
+        <div class="admin-card"><h2>طلبات التوثيق</h2><div id="verificationRequestsList" class="admin-list"></div></div>
+        <div class="admin-card"><h2>منح أو سحب التوثيق يدوياً</h2><div class="admin-form"><input id="manualVerificationEmail" type="email" placeholder="بريد العضو"><button type="button" id="grantVerificationBtn" class="admin-action">منح 30 يوماً</button><button type="button" id="revokeVerificationBtn" class="admin-action">سحب التوثيق</button></div><div id="adminStatus" class="admin-status" role="status"></div></div>
+        <section class="wallet-card" id="walletPanel" hidden><h2>محفظة أرباح QIVEX</h2><div class="wallet-metrics"><div class="wallet-metric"><span>الرصيد المتاح</span><strong id="walletBalance">0.00 ر.س</strong></div><div class="wallet-metric"><span>إجمالي الأرباح</span><strong id="walletEarnings">0.00 ر.س</strong></div></div><div class="wallet-withdraw-form"><input type="number" id="walletWithdrawAmount" min="0.01" step="0.01" placeholder="مبلغ السحب"><button type="button" id="requestWalletWithdrawalBtn">سحب الأرباح</button></div><div id="walletHistory" class="wallet-history"></div><div id="walletStatus" class="admin-status" role="status"></div></section>
       </section>
       <button class="settings-save" id="settingsSaveBtn" type="submit">حفظ التغييرات</button>
     </form>
@@ -588,6 +769,10 @@ button{border:0}
 </div>
 
 <!-- Add Server Modal -->
+<div class="modal-backdrop verification-modal" id="verificationOrderModal">
+  <form class="modal" id="verificationOrderForm"><h3>طلب عضوية التوثيق</h3><p>قيمة الاشتراك 110 ر.س لمدة 30 يوماً. أرسل الطلب للمراجعة؛ لا يتم خصم أي مبلغ تلقائياً.</p><div id="verificationOrderStatus" class="admin-status" role="status"></div><div class="modal-actions"><button type="button" class="btn-ghost" id="cancelVerificationOrderBtn">إلغاء</button><button type="submit" class="btn-primary">إرسال الطلب</button></div></form>
+</div>
+
 <div class="modal-backdrop" id="serverModal">
   <form class="modal" id="serverForm">
     <h3>إنشاء سيرفر جديد</h3>
@@ -669,7 +854,8 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebas
 import { getAuth, onAuthStateChanged, signOut, updateProfile } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 import {
   getFirestore, collection, addDoc, query, where, onSnapshot, serverTimestamp,
-  doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, arrayUnion, arrayRemove
+  doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, arrayUnion, arrayRemove,
+  runTransaction, Timestamp, orderBy, limit
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 import { getStorage, ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-storage.js";
 
@@ -684,13 +870,57 @@ const firebaseConfig = {
   measurementId: "G-ZF6GBMP2X9"
 };
 
-const STORAGE_KEY = "qivex_discord_state_v1";
+const STORAGE_KEY_BASE = "qivex_discord_state_v1";
+let STORAGE_KEY = STORAGE_KEY_BASE + ":guest";
+const SAVED_ACCOUNTS_KEY = "qivex_saved_accounts";
+const FOUNDERS = new Set(["baderalafare@gmail.com", "brbr13636@gmail.com"]);
+const WALLET_OWNER = "baderalafare@gmail.com";
+const VERIFICATION_PRICE = 110;
+const DEFAULT_AVATAR_URL = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><circle cx="64" cy="64" r="64" fill="#27272a"/><circle cx="64" cy="47" r="23" fill="#71717a"/><path d="M22 116c4-24 20-37 42-37s38 13 42 37" fill="#71717a"/></svg>');
 const defaultState = {
   servers: [],
   friends: [],
   collapsedCategories: {},
+  unreadCounts: {},
   customProfile: null
 };
+
+function isFounderEmail(email) {
+  try { return FOUNDERS.has((email || "").trim().toLowerCase()); }
+  catch (error) { console.error("Founder email check error:", error); return false; }
+}
+
+function isWalletOwner(email) {
+  try { return (email || "").trim().toLowerCase() === WALLET_OWNER; }
+  catch (error) { console.error("Wallet owner check error:", error); return false; }
+}
+
+function isVerifiedProfile(profile, email) {
+  try {
+    if (isFounderEmail(email || profile?.email) || profile?.isPermanentFounderVerified === true) return true;
+    if (profile?.isVerified !== true) return false;
+    const expires = profile.verificationExpiresAt;
+    const expiresAt = expires?.toMillis ? expires.toMillis() : (expires?.seconds ? expires.seconds * 1000 : Number(expires) || 0);
+    return !expiresAt || expiresAt > Date.now();
+  } catch (error) {
+    console.error("Verification state check error:", error);
+    return false;
+  }
+}
+
+function verifiedBadgeNode(label) {
+  try {
+    const badge = document.createElement("span");
+    badge.className = "verified-badge";
+    badge.setAttribute("role", "img");
+    badge.setAttribute("aria-label", label || "حساب موثق");
+    badge.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 2.5 1.8 3.1-.1 1.1 2.9 2.6 1.7-.8 3.1.8 3.1-2.6 1.7-1.1 2.9-3.1-.1L12 22l-2.5-1.8-3.1.1-1.1-2.9-2.6-1.7.8-3.1-.8-3.1 2.6-1.7 1.1-2.9 3.1.1L12 2Z"/><path d="m8.5 12.2 2.2 2.2 4.8-4.8"/></svg>';
+    return badge;
+  } catch (error) {
+    console.error("Verified badge creation error:", error);
+    return document.createElement("span");
+  }
+}
 
 function loadState() {
   try {
@@ -700,6 +930,7 @@ function loadState() {
       servers: raw.servers,
       friends: Array.isArray(raw.friends) ? raw.friends : structuredClone(defaultState.friends),
       collapsedCategories: raw.collapsedCategories || {},
+      unreadCounts: raw.unreadCounts || {},
       customProfile: raw.customProfile || null
     };
   } catch {
@@ -735,6 +966,124 @@ let bootstrappingServer = false;
 let voiceConnected = false;
 let voiceChannelName = "";
 let clickAudio = null;
+let profileSaveToastTimer = null;
+let notificationToastTimer = null;
+let notificationAudio = null;
+let notificationsUnsubscribers = new Map();
+let notificationInitialized = new Set();
+let notificationItems = [];
+let walletUnsubscribe = null;
+let requestUnsubscribe = null;
+let walletHistoryUnsubscribe = null;
+let callRoomId = null;
+let callRoomName = "";
+let callLocalStream = null;
+let callScreenStream = null;
+let callPeers = new Map();
+let callUnsubscribers = [];
+let callMuted = false;
+let callDeafened = false;
+let callAudioContext = null;
+let callAnalyser = null;
+let callAnimationFrame = 0;
+let callOperationToken = 0;
+
+function switchUserState(user) {
+  try {
+    STORAGE_KEY = STORAGE_KEY_BASE + ":" + (user?.uid || "guest");
+    state = loadState();
+    activeServerId = state.servers[0]?.id || null;
+    currentChannel = state.servers[0]?.channels?.[0]?.id || null;
+    dmUser = null;
+    viewMode = "server";
+  } catch (error) {
+    console.error("Account state switch error:", error);
+    state = structuredClone(defaultState);
+  }
+}
+
+function getSavedAccounts() {
+  try {
+    const accounts = JSON.parse(localStorage.getItem(SAVED_ACCOUNTS_KEY) || "[]");
+    return Array.isArray(accounts) ? accounts.filter(account => account && account.uid) : [];
+  } catch (error) {
+    console.error("Saved account read error:", error);
+    return [];
+  }
+}
+
+function saveCurrentAccount() {
+  try {
+    if (!currentUser || currentUser.uid === "guest") return;
+    const accounts = getSavedAccounts().filter(account => account.uid !== currentUser.uid);
+    accounts.unshift({
+      uid: currentUser.uid,
+      email: currentUser.email || "",
+      displayName: username || currentUser.displayName || ".",
+      photoURL: photoURL || DEFAULT_AVATAR_URL
+    });
+    localStorage.setItem(SAVED_ACCOUNTS_KEY, JSON.stringify(accounts.slice(0, 8)));
+  } catch (error) {
+    console.error("Saved account write error:", error);
+  }
+}
+
+function renderSavedAccounts() {
+  try {
+    const container = document.getElementById("savedAccountsList");
+    if (!container) return;
+    container.replaceChildren();
+    getSavedAccounts().forEach(account => {
+      const row = document.createElement("div");
+      row.className = "saved-account";
+      const avatar = document.createElement("div");
+      avatar.className = "avatar";
+      setAvatarElement(avatar, account.displayName, account.photoURL);
+      const info = document.createElement("div");
+      const name = document.createElement("strong");
+      name.textContent = account.displayName || ".";
+      const email = document.createElement("small");
+      email.textContent = account.email || "";
+      info.append(name, email);
+      const switchButton = document.createElement("button");
+      switchButton.className = "saved-account-switch";
+      switchButton.type = "button";
+      switchButton.textContent = "اختيار";
+      switchButton.addEventListener("click", () => {
+        try {
+          localStorage.setItem("qivex_account_email_hint", account.email || "");
+          document.getElementById("logoutBtn").click();
+        } catch (error) {
+          console.error("Saved account selection error:", error);
+        }
+      });
+      row.append(avatar, info, switchButton);
+      container.append(row);
+    });
+  } catch (error) {
+    console.error("Saved account rendering error:", error);
+  }
+}
+
+function showProfileSaveToast() {
+  try {
+    let toast = document.getElementById("profileSaveToast");
+    if (!toast) {
+      toast = document.createElement("div");
+      toast.id = "profileSaveToast";
+      toast.className = "profile-save-toast visible";
+      toast.textContent = "تم حفظ التغييرات بنجاح";
+      document.body.append(toast);
+    } else {
+      toast.textContent = "تم حفظ التغييرات بنجاح";
+      toast.classList.add("visible");
+    }
+    clearTimeout(profileSaveToastTimer);
+    profileSaveToastTimer = setTimeout(() => toast.classList.remove("visible"), 2600);
+  } catch (error) {
+    console.error("Profile success toast error:", error);
+  }
+}
 
 const ICONS = {
   server: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5l8 9 8-9v14M4 5h4m8 0h4"/></svg>',
@@ -847,6 +1196,8 @@ function renderServers() {
       viewMode = "server";
       activeServerId = srv.id;
       currentChannel = srv.channels?.[0]?.id || null;
+      markConversationRead(currentChannel);
+      openMobileChatView();
       renderAll();
       subscribeToMessages(true);
     });
@@ -868,6 +1219,13 @@ function renderChannels() {
       const btn = document.createElement("button");
       btn.className = "nav-btn" + (viewMode === "dm" && dmUser?.uid === friend.uid ? " active" : "");
       btn.append(iconNode("users"), document.createTextNode(friend.name));
+      const unreadCount = Number(state.unreadCounts?.["dm_" + [currentUser.uid, friend.uid].sort().join("_")] || 0);
+      if (unreadCount) {
+        const badge = document.createElement("span");
+        badge.className = "unread-badge";
+        badge.textContent = unreadCount > 99 ? "99+" : String(unreadCount);
+        btn.append(badge);
+      }
       btn.addEventListener("click", () => {
         closeMobileDrawers();
         openDirectMessage(friend);
@@ -909,25 +1267,26 @@ function renderChannels() {
       const btn = document.createElement("button");
       btn.className = "nav-btn" + (ch.id === currentChannel ? " active" : "") + (type === "voice" ? " voice-channel" : "");
       btn.append(iconNode(iconName), document.createTextNode(ch.name));
-      if (Number(ch.unreadCount) > 0) {
+      const unreadCount = Number(state.unreadCounts?.[ch.id] || ch.unreadCount || 0);
+      if (unreadCount > 0) {
         const unread = document.createElement("span");
         unread.className = "channel-unread";
-        unread.textContent = ch.unreadCount > 99 ? "99+" : String(ch.unreadCount);
+        unread.textContent = unreadCount > 99 ? "99+" : String(unreadCount);
         btn.append(unread);
       }
       btn.addEventListener("click", () => {
         closeMobileDrawers();
         currentChannel = ch.id;
+        markConversationRead(ch.id);
+        openMobileChatView();
         if (type === "voice") {
-          voiceConnected = true;
-          voiceChannelName = ch.name;
-          updateVoiceStatus();
+          startVoiceCall().catch(error => console.error("Voice call launch error:", error));
           if (unsubscribeMessages) {
             unsubscribeMessages();
             unsubscribeMessages = null;
             subscribedChannel = null;
           }
-          renderEmpty("تم فتح غرفة " + ch.name + ".");
+          renderEmpty("جارٍ الاتصال بغرفة " + ch.name + "...");
         } else {
           subscribeToMessages(true);
         }
@@ -994,16 +1353,17 @@ function renderMember() {
   if (!container) return;
   container.replaceChildren();
   const srv = getActiveServer();
-  const ids = new Set([currentUser.uid, ...(srv?.memberIds || [])]);
-  latestMessages.forEach(message => { if (message.senderUid) ids.add(message.senderUid); });
+  const memberIds = viewMode === "server" ? (srv?.memberIds || []) : [];
+  const ids = new Set([...(currentUser.uid !== "guest" && viewMode === "server" ? [currentUser.uid] : []), ...memberIds]);
   const members = [...ids].map(uid => {
     const member = uid === currentUser.uid
       ? {
           uid, username, photoURL, email: currentUser.email, status: currentStatus,
-          about: state.customProfile?.about, bannerColor: state.customProfile?.bannerColor
+          about: state.customProfile?.about, bannerColor: state.customProfile?.bannerColor,
+          isPermanentFounderVerified: isFounderEmail(currentUser.email), isVerified: isFounderEmail(currentUser.email)
         }
       : profileCache[uid] || { uid, username: "عضو QIVEX", status: "غير متصل" };
-    if (uid === srv?.ownerId) member.role = "المؤسسون";
+    if (uid === srv?.ownerId || isFounderEmail(member.email)) member.role = "المؤسسون";
     else if (member.role === "developer" || member.role === "المطورون") member.role = "المطورون";
     return member;
   });
@@ -1055,6 +1415,7 @@ function appendMember(member, container) {
   const info = document.createElement("div");
   const strong = document.createElement("strong");
   strong.textContent = member.username || "عضو QIVEX";
+  if (isVerifiedProfile(member, member.email)) strong.append(verifiedBadgeNode("حساب موثق"));
   const small = document.createElement("small");
   small.textContent = member.status || "غير متصل";
   info.append(strong, small);
@@ -1101,6 +1462,7 @@ function showMiniProfile(member, anchor) {
   const title = document.createElement("strong");
   title.textContent = member.username || "عضو QIVEX";
   title.style.fontSize = "18px";
+  if (isVerifiedProfile(member, member.email)) title.append(verifiedBadgeNode("حساب موثق"));
   const handle = document.createElement("div");
   handle.className = "popout-handle";
   handle.textContent = "@" + ((member.email || member.username || "qivex").split("@")[0]);
@@ -1143,7 +1505,10 @@ function showMiniProfile(member, anchor) {
       try {
         await addDoc(collection(db, "messages"), {
           text, channel: "dm_" + [currentUser.uid, friend.uid].sort().join("_"),
-          senderUid: currentUser.uid, username, photoURL, createdAt: serverTimestamp()
+          senderUid: currentUser.uid,
+          senderEmail: (currentUser.email || "").toLowerCase(),
+          isVerified: isFounderEmail(currentUser.email) || isVerifiedProfile(state.customProfile, currentUser.email),
+          username, photoURL, createdAt: serverTimestamp()
         });
       } catch (error) {
         console.error("Quick DM error:", error);
@@ -1163,6 +1528,9 @@ function showMiniProfile(member, anchor) {
 function syncTopBar() {
   const srv = getActiveServer();
   const ch = getActiveChannelObj();
+  document.getElementById("appShell").classList.toggle("mobile-dms-mode", viewMode === "friends" || viewMode === "dm");
+  const callTarget = getActiveCallTarget();
+  document.getElementById("mobileCallBtn").hidden = !callTarget;
   document.getElementById("friendsBtn").classList.toggle("active", viewMode === "friends");
   document.querySelector(".verified-mark").style.display = viewMode === "server" && srv?.name === "مجتمع QIVEX الرسمي" ? "grid" : "none";
   document.getElementById("friendsTabs").hidden = viewMode !== "friends";
@@ -1242,10 +1610,14 @@ function setStatusIndicator(status) {
 }
 
 function renderAll() {
-  renderServers();
-  renderChannels();
-  syncTopBar();
-  renderMember();
+  try {
+    renderServers();
+    renderChannels();
+    syncTopBar();
+    renderMember();
+  } catch (error) {
+    console.error("Workspace rendering error:", error);
+  }
 }
 
 function createdAtToMillis(createdAt) {
@@ -1297,7 +1669,9 @@ function openDirectMessage(friend) {
   dmUser = friend;
   const pair = [currentUser.uid, friend.uid].sort();
   currentChannel = "dm_" + pair.join("_");
+  markConversationRead(currentChannel);
   viewMode = "dm";
+  openMobileChatView();
   renderAll();
   subscribeToMessages(true);
 }
@@ -1402,6 +1776,10 @@ function renderMessages(snapshot) {
     meta.className = "msg-meta";
     const strong = document.createElement("strong");
     strong.textContent = sender;
+    const senderProfile = profileCache[data.senderUid] || {};
+    if (isVerifiedProfile({ ...senderProfile, ...data }, data.senderEmail || senderProfile.email)) {
+      strong.append(verifiedBadgeNode("حساب موثق"));
+    }
     const time = document.createElement("span");
     time.textContent = formatTime(data.createdAt);
     meta.append(strong, time);
@@ -1499,6 +1877,181 @@ function subscribeToMessages(force = false) {
   });
 }
 
+function markConversationRead(conversationId) {
+  try {
+    if (!conversationId || !state.unreadCounts?.[conversationId]) return;
+    delete state.unreadCounts[conversationId];
+    saveState();
+    renderChannels();
+    renderMobileNotifications();
+  } catch (error) {
+    console.error("Mark conversation read error:", error);
+  }
+}
+
+function playIncomingNotificationSound() {
+  try {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return;
+    notificationAudio = notificationAudio || new AudioContextClass();
+    if (notificationAudio.state === "suspended") notificationAudio.resume().catch(error => console.error("Notification audio resume error:", error));
+    const oscillator = notificationAudio.createOscillator();
+    const gain = notificationAudio.createGain();
+    oscillator.type = "sine";
+    oscillator.frequency.setValueAtTime(740, notificationAudio.currentTime);
+    oscillator.frequency.setValueAtTime(540, notificationAudio.currentTime + 0.09);
+    gain.gain.setValueAtTime(0.0001, notificationAudio.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.035, notificationAudio.currentTime + 0.025);
+    gain.gain.exponentialRampToValueAtTime(0.0001, notificationAudio.currentTime + 0.18);
+    oscillator.connect(gain);
+    gain.connect(notificationAudio.destination);
+    oscillator.start();
+    oscillator.stop(notificationAudio.currentTime + 0.19);
+  } catch (error) {
+    console.error("Notification sound error:", error);
+  }
+}
+
+function renderMobileNotifications() {
+  try {
+    const list = document.getElementById("mobileNotificationList");
+    const badge = document.getElementById("mobileNotificationBadge");
+    if (!list || !badge) return;
+    list.replaceChildren();
+    notificationItems.slice(0, 30).forEach(item => {
+      const row = document.createElement("button");
+      row.type = "button";
+      row.className = "mobile-notification-item";
+      const name = document.createElement("strong");
+      name.textContent = item.username || "عضو QIVEX";
+      const text = document.createElement("span");
+      text.textContent = item.text || "أرسل مرفقاً.";
+      const time = document.createElement("small");
+      time.textContent = item.channelName || "رسالة جديدة";
+      row.append(name, text, time);
+      row.addEventListener("click", () => {
+        try {
+          if (item.friend) openDirectMessage(item.friend);
+          else {
+            viewMode = "server";
+            activeServerId = item.serverId || activeServerId;
+            currentChannel = item.channel;
+            markConversationRead(item.channel);
+            showMobileHomeView();
+            renderAll();
+            subscribeToMessages(true);
+          }
+        } catch (error) {
+          console.error("Notification navigation error:", error);
+        }
+      });
+      list.append(row);
+    });
+    const unreadTotal = Object.values(state.unreadCounts || {}).reduce((sum, count) => sum + Number(count || 0), 0);
+    badge.hidden = unreadTotal === 0;
+    badge.textContent = unreadTotal > 99 ? "99+" : String(unreadTotal);
+  } catch (error) {
+    console.error("Notification list render error:", error);
+  }
+}
+
+function showNotificationToast(message, conversationId) {
+  try {
+    const toast = document.getElementById("notificationToast");
+    document.getElementById("notificationToastSender").textContent = message.username || "رسالة جديدة";
+    document.getElementById("notificationToastText").textContent = message.text || "أرسل مرفقاً.";
+    toast.classList.add("visible");
+    toast.onclick = () => {
+      try {
+        if (message.friend) openDirectMessage(message.friend);
+        else {
+          viewMode = "server";
+          activeServerId = message.serverId || activeServerId;
+          currentChannel = conversationId;
+          markConversationRead(conversationId);
+          showMobileHomeView();
+          renderAll();
+          subscribeToMessages(true);
+        }
+        toast.classList.remove("visible");
+      } catch (error) {
+        console.error("Notification toast navigation error:", error);
+      }
+    };
+    clearTimeout(notificationToastTimer);
+    notificationToastTimer = setTimeout(() => toast.classList.remove("visible"), 5000);
+    playIncomingNotificationSound();
+    renderMobileNotifications();
+    renderChannels();
+  } catch (error) {
+    console.error("Notification toast error:", error);
+  }
+}
+
+function processNotificationSnapshot(key, snapshot) {
+  try {
+    const firstSnapshot = !notificationInitialized.has(key);
+    notificationInitialized.add(key);
+    if (firstSnapshot) return;
+    snapshot.docChanges().forEach(change => {
+      if (change.type !== "added") return;
+      const message = { id: change.doc.id, ...change.doc.data() };
+      if (!message.senderUid || message.senderUid === currentUser.uid) return;
+      const conversationId = message.channel;
+      const currentlyOpen = viewMode === "dm" && dmUser && conversationId === currentChannel;
+      const channelOpen = viewMode === "server" && message.serverId === activeServerId && conversationId === currentChannel;
+      if (currentlyOpen || channelOpen) return;
+      state.unreadCounts = state.unreadCounts || {};
+      state.unreadCounts[conversationId] = Number(state.unreadCounts[conversationId] || 0) + 1;
+      const friend = state.friends.find(item => "dm_" + [currentUser.uid, item.uid].sort().join("_") === conversationId);
+      const item = {
+        username: message.username,
+        text: message.text,
+        channel: conversationId,
+        serverId: message.serverId || null,
+        friend: friend || null,
+        channelName: friend?.name || getActiveServer()?.channels?.find(channel => channel.id === conversationId)?.name || "رسالة جديدة"
+      };
+      notificationItems.unshift(item);
+      saveState();
+      showNotificationToast(item, conversationId);
+    });
+  } catch (error) {
+    console.error("Notification snapshot processing error:", error);
+  }
+}
+
+function refreshNotificationSubscriptions(user = currentUser) {
+  try {
+    if (!db || !user || user.uid === "guest" || location.protocol === "file:") return;
+    const targets = new Map();
+    state.friends.forEach(friend => {
+      if (friend.uid === user.uid) return;
+      const channel = "dm_" + [user.uid, friend.uid].sort().join("_");
+      targets.set("dm:" + channel, query(collection(db, "messages"), where("channel", "==", channel)));
+    });
+    state.servers.forEach(server => {
+      targets.set("server:" + server.id, query(collection(db, "messages"), where("serverId", "==", server.id)));
+    });
+    [...notificationsUnsubscribers.keys()].forEach(key => {
+      if (!targets.has(key)) {
+        notificationsUnsubscribers.get(key)();
+        notificationsUnsubscribers.delete(key);
+        notificationInitialized.delete(key);
+      }
+    });
+    targets.forEach((targetQuery, key) => {
+      if (notificationsUnsubscribers.has(key)) return;
+      const unsubscribe = onSnapshot(targetQuery, snapshot => processNotificationSnapshot(key, snapshot), error => {
+        console.error("Notification listener error:", error);
+      });
+      notificationsUnsubscribers.set(key, unsubscribe);
+    });
+  } catch (error) {
+    console.error("Notification subscription setup error:", error);
+  }
+}
+
 function startServerSync(user) {
   if (!db || !user || location.protocol === "file:") return;
   if (unsubscribeServers) unsubscribeServers();
@@ -1510,34 +2063,7 @@ function startServerSync(user) {
       activeServerId = state.servers[0]?.id || null;
       currentChannel = state.servers[0]?.channels?.[0]?.id || null;
     }
-    if (!state.servers.length && !bootstrappingServer) {
-      bootstrappingServer = true;
-      try {
-        const created = await addDoc(collection(db, "servers"), {
-          name: "مجتمع QIVEX الرسمي",
-          icon: "server",
-          ownerId: user.uid,
-          memberIds: [user.uid],
-          discoverable: true,
-          channels: [
-            { id: "welcome-rules", name: "الترحيب-والقوانين", type: "text", description: "ابدأ من هنا وتعرّف على قواعد مجتمع QIVEX." },
-            { id: "general", name: "الشات-العام", type: "text", description: "مساحة النقاشات اليومية والتعارف." },
-            { id: "coding-challenges", name: "تحديات-البرمجة", type: "text", description: "شارك تحدياتك وحلولك البرمجية." },
-            { id: "creator-market", name: "سوق-المبدعين", type: "text", description: "اعرض أعمالك واكتشف مشاريع المجتمع." },
-            { id: "voice-lounge", name: "مجلس الصوت العام", type: "voice" },
-            { id: "voice-gaming", name: "غرفة اللاعبين", type: "voice" }
-          ],
-          createdAt: serverTimestamp()
-        });
-        activeServerId = created.id;
-        currentChannel = "general";
-      } catch (error) {
-        console.error("Default server creation error:", error);
-        alert("تعذر إنشاء السيرفر الافتراضي. تحقق من صلاحيات مجموعة servers في Firestore.");
-      } finally {
-        bootstrappingServer = false;
-      }
-    }
+    refreshNotificationSubscriptions(user);
     renderAll();
     subscribeToMessages(true);
   }, error => {
@@ -1586,19 +2112,23 @@ async function loadFriends(user) {
 }
 
 function showWorkspace(user) {
+  try {
+  if ((user?.uid || "guest") !== currentUser.uid) switchUserState(user);
   if (user) {
     currentUser = user;
-    username = state.customProfile?.username || user.displayName || user.email?.split("@")[0] || "عضو QIVEX";
-    photoURL = state.customProfile?.photoURL ?? user.photoURL ?? "";
+    username = state.customProfile?.username || user.displayName || ".";
+    photoURL = state.customProfile?.photoURL ?? user.photoURL ?? DEFAULT_AVATAR_URL;
   } else {
     currentUser = { uid: "guest", email: "guest@qivex.local" };
-    username = state.customProfile?.username || "تجربة";
-    photoURL = state.customProfile?.photoURL || "";
+    username = state.customProfile?.username || ".";
+    photoURL = state.customProfile?.photoURL || DEFAULT_AVATAR_URL;
   }
 
   document.getElementById("userName").textContent = username;
   document.getElementById("userHandle").textContent = "@" + (currentUser.email?.split("@")[0] || username);
   setAvatarElement(document.getElementById("userAvatarWrap"), username, photoURL);
+  updateCurrentUserBadge();
+  renderSavedAccounts();
   renderAll();
 
   loading.style.display = "none";
@@ -1621,6 +2151,10 @@ function showWorkspace(user) {
   } else {
     subscribeToMessages();
   }
+  } catch (error) {
+    console.error("Workspace initialization error:", error);
+    window.showQivexStartupError(error);
+  }
 }
 
 async function syncUserProfile(user) {
@@ -1628,31 +2162,71 @@ async function syncUserProfile(user) {
     const profileRef = doc(db, "profiles", user.uid);
     const profileSnap = await getDoc(profileRef);
     const remote = profileSnap.exists() ? profileSnap.data() : {};
+    const permanentFounder = isFounderEmail(user.email);
     state.customProfile = {
       ...(state.customProfile || {}),
-      username: remote.username || state.customProfile?.username || user.displayName || user.email?.split("@")[0] || "عضو QIVEX",
-      photoURL: remote.photoURL ?? state.customProfile?.photoURL ?? user.photoURL ?? "",
+      username: remote.username || state.customProfile?.username || user.displayName || ".",
+      photoURL: remote.photoURL ?? state.customProfile?.photoURL ?? user.photoURL ?? DEFAULT_AVATAR_URL,
       bannerColor: remote.bannerColor || state.customProfile?.bannerColor || "#6366f1",
-      about: remote.about || state.customProfile?.about || ""
+      about: remote.about || state.customProfile?.about || "",
+      isPermanentFounderVerified: isFounderEmail(user.email) || remote.isPermanentFounderVerified === true,
+      isVerified: isFounderEmail(user.email) || remote.isVerified === true,
+      verificationExpiresAt: remote.verificationExpiresAt || null
     };
     username = state.customProfile.username;
     photoURL = state.customProfile.photoURL;
     currentStatus = remote.status || "متصل";
-    await setDoc(profileRef, {
+    const verificationFields = {
+      isPermanentFounderVerified: permanentFounder || remote.isPermanentFounderVerified === true,
+      isVerified: permanentFounder || isVerifiedProfile(remote, user.email),
+      verificationExpiresAt: permanentFounder ? null : (remote.verificationExpiresAt || null)
+    };
+    const profileData = {
       uid: user.uid, username, email: (user.email || "").toLowerCase(), photoURL,
       bannerURL: "", bannerColor: state.customProfile.bannerColor, about: state.customProfile.about,
-      status: currentStatus, lastSeenAt: serverTimestamp()
-    }, { merge: true });
+      status: currentStatus, lastSeenAt: serverTimestamp(), ...verificationFields
+    };
+    await Promise.all([
+      setDoc(profileRef, profileData, { merge: true }),
+      setDoc(doc(db, "users", user.uid), {
+        ...profileData, status: currentStatus, lastSeen: serverTimestamp(), updatedAt: serverTimestamp()
+      }, { merge: true })
+    ]);
     saveState();
     document.getElementById("userName").textContent = username;
     document.getElementById("userHandle").textContent = "@" + (user.email?.split("@")[0] || username);
     setAvatarElement(document.getElementById("userAvatarWrap"), username, photoURL);
+    updateCurrentUserBadge();
+    updateVerificationPreview();
     setStatusIndicator(currentStatus);
     await loadFriends(user);
     renderAll();
   } catch (error) {
     console.error("Profile sync error:", error);
     alert("تعذر مزامنة الملف الشخصي مع Firestore.");
+  }
+}
+
+function updateCurrentUserBadge() {
+  try {
+    const badge = document.getElementById("currentUserVerifiedBadge");
+    if (!badge) return;
+    const verified = isFounderEmail(currentUser.email) || isVerifiedProfile(state.customProfile, currentUser.email);
+    badge.hidden = !verified;
+    if (verified && !badge.firstElementChild) badge.innerHTML = verifiedBadgeNode("حساب مؤسس موثق").innerHTML;
+  } catch (error) {
+    console.error("Current user verification badge error:", error);
+  }
+}
+
+function updateVerificationPreview() {
+  try {
+    const name = document.getElementById("verificationPreviewName");
+    const avatar = document.getElementById("verificationPreviewAvatar");
+    if (name) name.textContent = document.getElementById("profileNameInput")?.value || username || ".";
+    if (avatar) setAvatarElement(avatar, username, photoURL || DEFAULT_AVATAR_URL);
+  } catch (error) {
+    console.error("Verification preview update error:", error);
   }
 }
 
@@ -1690,13 +2264,74 @@ document.getElementById("membersToggleBtn").addEventListener("click", () => {
   document.getElementById("members").style.display = !showMemberList || viewMode !== "server" ? "none" : "flex";
 });
 function closeMobileDrawers() {
-  document.getElementById("appShell").classList.remove("mobile-drawer-open", "mobile-members-open");
+  try {
+    document.getElementById("appShell").classList.remove("mobile-drawer-open", "mobile-members-open");
+  } catch (error) {
+    console.error("Mobile drawer close error:", error);
+  }
+}
+function openMobileChatView() {
+  try {
+    if (!window.matchMedia("(max-width: 768px)").matches) return;
+    const shell = document.getElementById("appShell");
+    shell.classList.add("mobile-chat-open");
+    shell.classList.remove("mobile-notifications-open", "mobile-profile-open", "mobile-drawer-open", "mobile-members-open");
+    document.getElementById("mobileChatsTab").classList.add("active");
+    document.getElementById("mobileNotificationsTab").classList.remove("active");
+    document.getElementById("mobileProfileTab").classList.remove("active");
+  } catch (error) {
+    console.error("Mobile chat view error:", error);
+  }
+}
+function showMobileHomeView() {
+  try {
+    const shell = document.getElementById("appShell");
+    shell.classList.remove("mobile-chat-open", "mobile-notifications-open", "mobile-profile-open", "mobile-members-open");
+    document.getElementById("mobileChatsTab").classList.add("active");
+    document.getElementById("mobileNotificationsTab").classList.remove("active");
+    document.getElementById("mobileProfileTab").classList.remove("active");
+  } catch (error) {
+    console.error("Mobile home view error:", error);
+  }
+}
+function showMobileNotifications() {
+  try {
+    const shell = document.getElementById("appShell");
+    shell.classList.remove("mobile-chat-open", "mobile-profile-open", "mobile-drawer-open", "mobile-members-open");
+    shell.classList.add("mobile-notifications-open");
+    document.getElementById("mobileChatsTab").classList.remove("active");
+    document.getElementById("mobileNotificationsTab").classList.add("active");
+    document.getElementById("mobileProfileTab").classList.remove("active");
+    renderMobileNotifications();
+  } catch (error) {
+    console.error("Mobile notifications view error:", error);
+  }
 }
 document.getElementById("mobileMenuBtn").addEventListener("click", () => {
-  document.getElementById("appShell").classList.remove("mobile-members-open");
-  document.getElementById("appShell").classList.toggle("mobile-drawer-open");
+  try {
+    const shell = document.getElementById("appShell");
+    shell.classList.remove("mobile-members-open", "mobile-chat-open", "mobile-notifications-open");
+    shell.classList.add("mobile-drawer-open");
+  } catch (error) {
+    console.error("Mobile menu toggle error:", error);
+  }
 });
 document.getElementById("drawerBackdrop").addEventListener("click", closeMobileDrawers);
+document.getElementById("mobileBackBtn").addEventListener("click", showMobileHomeView);
+document.getElementById("mobileChatsTab").addEventListener("click", showMobileHomeView);
+document.getElementById("mobileNotificationsTab").addEventListener("click", showMobileNotifications);
+document.getElementById("mobileProfileTab").addEventListener("click", () => {
+  try {
+    showMobileHomeView();
+    document.getElementById("appShell").classList.add("mobile-profile-open");
+    openProfileModal();
+  } catch (error) {
+    console.error("Mobile profile tab error:", error);
+  }
+});
+document.getElementById("mobileCallBtn").addEventListener("click", () => {
+  startVoiceCall().catch(error => console.error("Voice call button error:", error));
+});
 document.getElementById("messageSearch").addEventListener("input", event => {
   const search = event.target.value.trim().toLocaleLowerCase();
   chatMessages.querySelectorAll(".msg").forEach(message => {
@@ -2180,6 +2815,9 @@ chatForm.addEventListener("submit", async e => {
       channel: currentChannel,
       serverId: viewMode === "server" ? activeServerId : null,
       senderUid: currentUser.uid,
+      senderEmail: (currentUser.email || "").toLowerCase(),
+      isVerified: isFounderEmail(currentUser.email) || isVerifiedProfile(state.customProfile, currentUser.email),
+      ...(viewMode === "dm" && dmUser?.uid ? { recipientUid: dmUser.uid } : {}),
       username,
       photoURL,
       ...(replyTarget ? { replyTo: replyTarget } : {}),
