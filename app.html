@@ -542,6 +542,20 @@ button{border:0}
   .profileModal,.settings-screen .modal{min-height:100dvh}
 }
 @media(max-width:360px){.shell.mobile-dms-mode .mobile-friend-toolbar{grid-template-columns:1fr}.mobile-friend-toolbar button{width:100%}}
+.incoming-call-card{position:fixed;top:18px;left:50%;z-index:600;display:flex;align-items:center;gap:12px;width:min(430px,calc(100vw - 24px));padding:14px;border:1px solid #3b82f688;border-radius:16px;background:#18181af5;box-shadow:0 18px 56px #000c;transform:translateX(-50%);backdrop-filter:blur(14px);animation:incoming-call-in .2s ease-out}
+.incoming-call-card[hidden]{display:none}
+.incoming-call-avatar{width:52px;height:52px;flex:0 0 52px;border-radius:50%;object-fit:cover;border:2px solid #3b82f6;box-shadow:0 0 0 5px #3b82f622}
+.incoming-call-info{min-width:0;flex:1}
+.incoming-call-info strong,.incoming-call-info span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.incoming-call-info strong{color:#fff;font-size:14px}
+.incoming-call-info span{margin-top:4px;color:#a1a1aa;font-size:12px}
+.incoming-call-actions{display:flex;gap:7px}
+.incoming-call-actions button{min-height:38px;padding:0 12px;border:0;border-radius:9px;color:#fff;font-weight:800;cursor:pointer}
+.incoming-call-answer{background:#16a34a}
+.incoming-call-reject{background:#dc2626}
+.incoming-call-actions button:hover{filter:brightness(1.12)}
+@keyframes incoming-call-in{from{opacity:0;transform:translate(-50%,-10px)}to{opacity:1;transform:translate(-50%,0)}}
+@media(max-width:520px){.incoming-call-card{top:calc(10px + env(safe-area-inset-top));gap:9px;padding:11px}.incoming-call-avatar{width:44px;height:44px;flex-basis:44px}.incoming-call-actions{gap:5px}.incoming-call-actions button{min-height:40px;padding:0 9px;font-size:12px}}
 </style>
 </head>
 <body>
@@ -673,6 +687,14 @@ button{border:0}
 
 <div class="mini-card" id="miniCard"></div>
 <div class="notification-toast" id="notificationToast" role="status" aria-live="polite"><strong id="notificationToastSender"></strong><span id="notificationToastCount" class="notification-toast-count unread-badge" hidden>0</span><span id="notificationToastText"></span></div>
+<section class="incoming-call-card" id="incomingCallCard" role="alert" aria-live="assertive" hidden>
+  <img class="incoming-call-avatar" id="incomingCallPhoto" alt="">
+  <div class="incoming-call-info"><strong id="incomingCallName"></strong><span>مكالمة صوتية واردة عبر QIVEX</span></div>
+  <div class="incoming-call-actions">
+    <button class="incoming-call-answer" id="incomingCallAnswer" type="button">رد</button>
+    <button class="incoming-call-reject" id="incomingCallReject" type="button">رفض</button>
+  </div>
+</section>
 <nav class="mobile-bottom-nav" id="mobileBottomNav" aria-label="التنقل">
   <button type="button" id="mobileChatsTab" class="active"><svg viewBox="0 0 24 24"><path d="M4 5h16v12H8l-4 4V5Z"/><path d="M8 9h8M8 13h5"/></svg><span>المحادثات</span></button>
   <button type="button" id="mobileNotificationsTab"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"/></svg><span class="mobile-nav-label">الإشعارات<span id="mobileNotificationBadge" class="unread-badge" hidden>0</span></span></button>
@@ -996,12 +1018,22 @@ let callAnsweringOffers = new Set();
 let callHeartbeatTimer = null;
 let callSignalQueue = Promise.resolve();
 let callScreenStream = null;
+let incomingCallsUnsubscribe = null;
+let incomingCallAudioContext = null;
+let incomingCallRingtoneTimer = null;
+let incomingCallData = null;
+let incomingCallKey = null;
+let shownCallNotificationKey = null;
+let incomingCallNotification = null;
+let outgoingCallRef = null;
+let outgoingCallId = null;
+let browserNotificationPermissionRequested = false;
 
 function getActiveCallTarget() {
   try {
     if (currentUser.uid === "guest") return null;
     if (viewMode === "dm" && dmUser?.uid && currentUser.uid !== "guest") {
-      return { roomId: "dm_" + [currentUser.uid, dmUser.uid].sort().join("_"), name: dmUser.name || "محادثة خاصة" };
+      return { roomId: "dm_" + [currentUser.uid, dmUser.uid].sort().join("_"), name: dmUser.name || "محادثة خاصة", friendUid: dmUser.uid };
     }
     const channel = getActiveChannelObj();
     if (viewMode === "server" && activeServerId && channel) {
@@ -1011,6 +1043,212 @@ function getActiveCallTarget() {
   } catch (error) {
     console.error("Call target lookup error:", error);
     return null;
+  }
+}
+
+function requestBrowserNotificationPermission() {
+  try {
+    if (browserNotificationPermissionRequested) return;
+    browserNotificationPermissionRequested = true;
+    if (!("Notification" in window) || Notification.permission !== "default") return;
+    const permissionRequest = Notification.requestPermission();
+    if (permissionRequest && typeof permissionRequest.catch === "function") {
+      permissionRequest.catch(error => console.error("Browser notification permission error:", error));
+    }
+  } catch (error) {
+    console.error("Browser notification setup error:", error);
+  }
+}
+
+function playIncomingCallTone() {
+  try {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return;
+    if (!incomingCallAudioContext) incomingCallAudioContext = new AudioContextClass();
+    const context = incomingCallAudioContext;
+    if (context.state === "suspended") context.resume().catch(error => console.error("Incoming ringtone resume error:", error));
+    const oscillator = context.createOscillator();
+    const gain = context.createGain();
+    const now = context.currentTime;
+    oscillator.type = "sine";
+    oscillator.frequency.setValueAtTime(740, now);
+    oscillator.frequency.setValueAtTime(880, now + 0.16);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(0.035, now + 0.035);
+    gain.gain.setValueAtTime(0.035, now + 0.24);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.36);
+    oscillator.connect(gain);
+    gain.connect(context.destination);
+    oscillator.start(now);
+    oscillator.stop(now + 0.38);
+  } catch (error) {
+    console.error("Incoming ringtone playback error:", error);
+  }
+}
+
+function startIncomingCallRingtone() {
+  try {
+    if (incomingCallRingtoneTimer) return;
+    playIncomingCallTone();
+    incomingCallRingtoneTimer = setInterval(playIncomingCallTone, 1500);
+  } catch (error) {
+    console.error("Incoming ringtone start error:", error);
+  }
+}
+
+function stopIncomingCallRingtone() {
+  try {
+    if (incomingCallRingtoneTimer) clearInterval(incomingCallRingtoneTimer);
+    incomingCallRingtoneTimer = null;
+    if (incomingCallAudioContext) {
+      incomingCallAudioContext.close().catch(error => console.error("Incoming ringtone cleanup error:", error));
+      incomingCallAudioContext = null;
+    }
+  } catch (error) {
+    console.error("Incoming ringtone stop error:", error);
+  }
+}
+
+function clearIncomingCallNotice() {
+  try {
+    stopIncomingCallRingtone();
+    document.getElementById("incomingCallCard").hidden = true;
+    if (incomingCallNotification) incomingCallNotification.close();
+    incomingCallNotification = null;
+    incomingCallData = null;
+    incomingCallKey = null;
+    shownCallNotificationKey = null;
+  } catch (error) {
+    console.error("Incoming call notice cleanup error:", error);
+  }
+}
+
+function showBrowserCallNotification(call, key) {
+  try {
+    if (!document.hidden || !("Notification" in window) || Notification.permission !== "granted" || shownCallNotificationKey === key) return;
+    shownCallNotificationKey = key;
+    const notification = new Notification("📞 مكالمة صوتية واردة من " + (call.callerName || "مستخدم QIVEX"), {
+      body: "اضغط للرد والانضمام إلى مكالمة QIVEX",
+      icon: "qivex-logo.png"
+    });
+    incomingCallNotification = notification;
+    notification.onclick = () => {
+      try {
+        window.focus();
+        notification.close();
+        answerIncomingCall().catch(error => console.error("Notification call answer error:", error));
+      } catch (error) {
+        console.error("Incoming call notification click error:", error);
+      }
+    };
+  } catch (error) {
+    console.error("Browser call notification error:", error);
+  }
+}
+
+function showIncomingCallNotice(call) {
+  try {
+    const key = call.callId || [call.callerUid, call.roomId, call.createdAt?.toMillis?.() || ""].join(":");
+    incomingCallData = call;
+    if (incomingCallKey !== key) {
+      incomingCallKey = key;
+      const card = document.getElementById("incomingCallCard");
+      const image = document.getElementById("incomingCallPhoto");
+      document.getElementById("incomingCallName").textContent = call.callerName || "مستخدم QIVEX";
+      image.onerror = () => {
+        try {
+          image.onerror = null;
+          image.src = DEFAULT_AVATAR_URL;
+        } catch (error) {
+          console.error("Incoming caller avatar fallback error:", error);
+        }
+      };
+      image.src = call.callerPhoto || DEFAULT_AVATAR_URL;
+      card.hidden = false;
+      startIncomingCallRingtone();
+    }
+    showBrowserCallNotification(call, key);
+  } catch (error) {
+    console.error("Incoming call display error:", error);
+  }
+}
+
+function startIncomingCallsListener(user) {
+  try {
+    if (incomingCallsUnsubscribe) incomingCallsUnsubscribe();
+    incomingCallsUnsubscribe = null;
+    clearIncomingCallNotice();
+    if (!db || !user || !user.uid || user.uid === "guest" || location.protocol === "file:") return;
+    incomingCallsUnsubscribe = onSnapshot(
+      doc(db, "incoming_calls", user.uid),
+      snapshot => {
+        try {
+          if (!snapshot.exists()) {
+            clearIncomingCallNotice();
+            return;
+          }
+          const call = snapshot.data();
+          if (call.status !== "ringing") {
+            clearIncomingCallNotice();
+            return;
+          }
+          if (!call.callerUid || !call.roomId) {
+            console.error("Incoming call record is missing callerUid or roomId.");
+            return;
+          }
+          showIncomingCallNotice({ ...call, receiverUid: user.uid });
+        } catch (error) {
+          console.error("Incoming call snapshot processing error:", error);
+        }
+      },
+      error => console.error("Incoming call listener error:", error)
+    );
+  } catch (error) {
+    console.error("Incoming call listener setup error:", error);
+  }
+}
+
+async function answerIncomingCall() {
+  try {
+    const call = incomingCallData;
+    if (!call || !call.roomId || !call.callerUid || !currentUser?.uid || currentUser.uid === "guest" || !db) return;
+    clearIncomingCallNotice();
+    try {
+      await updateDoc(doc(db, "incoming_calls", currentUser.uid), {
+        status: "accepted",
+        acceptedAt: serverTimestamp()
+      });
+    } catch (error) {
+      console.error("Incoming call acceptance update error:", error);
+    }
+    await startVoiceCall({
+      roomId: call.roomId,
+      name: "مكالمة مع " + (call.callerName || "مستخدم QIVEX"),
+      friendUid: call.callerUid,
+      isIncomingCall: true
+    });
+  } catch (error) {
+    console.error("Incoming call answer error:", error);
+    alert("تعذر الانضمام إلى المكالمة الواردة.");
+  }
+}
+
+async function rejectIncomingCall() {
+  try {
+    const call = incomingCallData;
+    if (!call || !currentUser?.uid || currentUser.uid === "guest" || !db) return;
+    clearIncomingCallNotice();
+    try {
+      await updateDoc(doc(db, "incoming_calls", currentUser.uid), {
+        status: "rejected",
+        rejectedAt: serverTimestamp()
+      });
+    } catch (error) {
+      console.error("Incoming call rejection update error:", error);
+      alert("تم إيقاف الرنين، لكن تعذر تسجيل الرفض في Firestore.");
+    }
+  } catch (error) {
+    console.error("Incoming call rejection error:", error);
   }
 }
 
@@ -2027,6 +2265,21 @@ function showNotificationToast(message, conversationId) {
         console.error("Notification toast navigation error:", error);
       }
     };
+    if (document.hidden && "Notification" in window && Notification.permission === "granted") {
+      const systemNotification = new Notification(message.username || "رسالة جديدة في QIVEX", {
+        body: message.text || "أرسل مرفقاً.",
+        icon: "qivex-logo.png"
+      });
+      systemNotification.onclick = () => {
+        try {
+          window.focus();
+          systemNotification.close();
+          toast.click();
+        } catch (error) {
+          console.error("Message notification click error:", error);
+        }
+      };
+    }
     clearTimeout(notificationToastTimer);
     notificationToastTimer = setTimeout(() => toast.classList.remove("visible"), 5000);
     playIncomingNotificationSound();
@@ -2173,6 +2426,8 @@ function showWorkspace(user) {
     username = state.customProfile?.username || ".";
     photoURL = state.customProfile?.photoURL || DEFAULT_AVATAR_URL;
   }
+  requestBrowserNotificationPermission();
+  startIncomingCallsListener(user);
 
   document.getElementById("userName").textContent = username;
   document.getElementById("userHandle").textContent = "@" + (currentUser.email?.split("@")[0] || username);
@@ -2910,9 +3165,9 @@ async function stopScreenShare() {
   }
 }
 
-async function startVoiceCall() {
+async function startVoiceCall(targetOverride = null) {
   try {
-    const target = getActiveCallTarget();
+    const target = targetOverride || getActiveCallTarget();
     if (!target || currentUser.uid === "guest" || !db) {
       alert("سجّل الدخول واختر محادثة أو قناة لبدء المكالمة.");
       return;
@@ -2931,6 +3186,24 @@ async function startVoiceCall() {
     callSessionId = window.crypto?.randomUUID
       ? window.crypto.randomUUID()
       : Date.now().toString(36) + Math.random().toString(36).slice(2);
+    outgoingCallRef = target.friendUid && !target.isIncomingCall
+      ? doc(db, "incoming_calls", target.friendUid)
+      : null;
+    if (outgoingCallRef) {
+      const callId = window.crypto?.randomUUID
+        ? window.crypto.randomUUID()
+        : Date.now().toString(36) + Math.random().toString(36).slice(2);
+      outgoingCallId = callId;
+      await setDoc(outgoingCallRef, {
+        callId,
+        callerUid: currentUser.uid,
+        callerName: username,
+        callerPhoto: photoURL,
+        roomId: target.roomId,
+        status: "ringing",
+        createdAt: serverTimestamp()
+      });
+    }
     document.getElementById("callStageTitle").textContent = "مكالمة QIVEX — " + target.name;
     document.getElementById("callStageStatus").textContent = "جارٍ طلب إذن الميكروفون...";
     document.getElementById("callGrid").replaceChildren();
@@ -3039,6 +3312,10 @@ async function startVoiceCall() {
 async function stopVoiceCall() {
   try {
     ++callOperationToken;
+    const endedCallRef = outgoingCallRef;
+    const endedCallId = outgoingCallId;
+    outgoingCallRef = null;
+    outgoingCallId = null;
     if (callParticipantsUnsubscribe) callParticipantsUnsubscribe();
     if (callSignalsUnsubscribe) callSignalsUnsubscribe();
     callParticipantsUnsubscribe = null;
@@ -3066,6 +3343,22 @@ async function stopVoiceCall() {
         await deleteDoc(doc(db, "callRooms", callRoomId, "participants", currentUser.uid));
       } catch (error) {
         console.error("Call presence cleanup error:", error);
+      }
+    }
+    if (endedCallRef) {
+      try {
+        await runTransaction(db, async transaction => {
+          const callSnapshot = await transaction.get(endedCallRef);
+          if (!callSnapshot.exists()) return;
+          const call = callSnapshot.data();
+          if (call.callId !== endedCallId || call.status === "rejected") return;
+          transaction.update(endedCallRef, {
+            status: "ended",
+            endedAt: serverTimestamp()
+          });
+        });
+      } catch (error) {
+        console.error("Outgoing call status cleanup error:", error);
       }
     }
     if (callAudioContext) await callAudioContext.close().catch(error => console.error("Call audio cleanup error:", error));
@@ -3104,6 +3397,21 @@ document.getElementById("requestWalletWithdrawalBtn").addEventListener("click", 
 document.getElementById("callEndBtn").addEventListener("click", () => { stopVoiceCall().catch(error => console.error("Call end error:", error)); });
 document.getElementById("closeCallStageBtn").addEventListener("click", () => { stopVoiceCall().catch(error => console.error("Call close error:", error)); });
 document.getElementById("disconnectVoiceBtn").addEventListener("click", () => { stopVoiceCall().catch(error => console.error("Voice disconnect error:", error)); });
+document.getElementById("incomingCallAnswer").addEventListener("click", () => {
+  answerIncomingCall().catch(error => console.error("Incoming call answer button error:", error));
+});
+document.getElementById("incomingCallReject").addEventListener("click", () => {
+  rejectIncomingCall().catch(error => console.error("Incoming call reject button error:", error));
+});
+document.addEventListener("visibilitychange", () => {
+  try {
+    if (document.hidden && incomingCallData && incomingCallKey) {
+      showBrowserCallNotification(incomingCallData, incomingCallKey);
+    }
+  } catch (error) {
+    console.error("Incoming call visibility handler error:", error);
+  }
+});
 document.getElementById("callMicBtn").addEventListener("click", () => {
   try {
     callMuted = !callMuted;
