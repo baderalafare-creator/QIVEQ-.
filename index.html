@@ -255,8 +255,8 @@ tr:last-child td{border-bottom:0}
   </nav>
 
   <div class="nav-actions">
-    <a class="btn secondary" href="auth.html">تسجيل الدخول</a>
-    <a class="btn primary" href="auth.html">ابدأ مجاناً</a>
+    <a class="btn secondary" href="./auth.html">تسجيل الدخول</a>
+    <a class="btn primary" href="./auth.html">ابدأ مجاناً</a>
     <button class="menu-toggle" id="menuToggle">☰</button>
   </div>
 </div>
@@ -276,8 +276,8 @@ tr:last-child td{border-bottom:0}
   </p>
 
   <div class="hero-actions">
-    <a href="auth.html" class="btn primary">ابدأ الآن ←</a>
-    <a href="app.html" class="btn secondary">تصفح المنصة</a>
+    <a href="./auth.html" class="btn primary">ابدأ الآن ←</a>
+    <a href="./app.html" class="btn secondary">تصفح المنصة</a>
   </div>
 
   <div id="preview" class="preview">
@@ -394,7 +394,7 @@ tr:last-child td{border-bottom:0}
       <a href="#features">المميزات</a>
       <a href="#performance">الأداء</a>
       <a href="#preview">المعاينة</a>
-      <a href="auth.html">تسجيل الدخول</a>
+      <a href="./auth.html">تسجيل الدخول</a>
     </div>
   </div>
   <div class="copyright">© 2026 QIVEX Corporation. جميع الحقوق محفوظة.</div>
@@ -410,56 +410,72 @@ tr:last-child td{border-bottom:0}
 </div>
 
 <script>
-const loader = document.getElementById("qivex-loader");
-const menuToggle = document.getElementById("menuToggle");
-const navLinks = document.getElementById("navLinks");
+try {
+  const loader = document.getElementById("qivex-loader");
+  const menuToggle = document.getElementById("menuToggle");
+  const navLinks = document.getElementById("navLinks");
+  let navigating = false;
 
-let navigating = false;
+  document.querySelectorAll('a[href="./auth.html"], a[href="./app.html"]').forEach(link => {
+    link.addEventListener("click", function(event) {
+      try {
+        if (
+          event.ctrlKey || event.metaKey ||
+          event.shiftKey || event.altKey ||
+          event.button !== 0
+        ) return;
 
-// شاشة التحميل قبل الانتقال
-document.querySelectorAll('a[href="auth.html"], a[href="app.html"]').forEach(link => {
-  link.addEventListener("click", function(event) {
-    if (
-      event.ctrlKey || event.metaKey ||
-      event.shiftKey || event.altKey ||
-      event.button !== 0
-    ) return;
-
-    event.preventDefault();
-
-    if (navigating) return;
-    navigating = true;
-
-    const destination = this.getAttribute("href");
-
-    loader.classList.add("show");
-
-    setTimeout(() => {
-      window.location.href = destination;
-    }, 2000);
+        event.preventDefault();
+        if (navigating) return;
+        navigating = true;
+        if (loader) loader.classList.add("show");
+        const destination = new URL(this.getAttribute("href"), window.location.href);
+        setTimeout(() => {
+          try {
+            window.location.assign(destination.href);
+          } catch (error) {
+            console.error("Navigation error:", error);
+            navigating = false;
+          }
+        }, 2000);
+      } catch (error) {
+        console.error("Navigation setup error:", error);
+        navigating = false;
+      }
+    });
   });
-});
 
-// قائمة الجوال
-menuToggle.addEventListener("click", () => {
-  const opened = navLinks.classList.toggle("open");
-  menuToggle.textContent = opened ? "✕" : "☰";
-  menuToggle.setAttribute("aria-expanded", String(opened));
-});
+  if (menuToggle && navLinks) {
+    menuToggle.addEventListener("click", () => {
+      try {
+        const opened = navLinks.classList.toggle("open");
+        menuToggle.textContent = opened ? "✕" : "☰";
+        menuToggle.setAttribute("aria-expanded", String(opened));
+      } catch (error) {
+        console.error("Mobile menu error:", error);
+      }
+    });
 
-function closeMenu() {
-  navLinks.classList.remove("open");
-  menuToggle.textContent = "☰";
-  menuToggle.setAttribute("aria-expanded", "false");
+    const closeMenu = () => {
+      try {
+        navLinks.classList.remove("open");
+        menuToggle.textContent = "☰";
+        menuToggle.setAttribute("aria-expanded", "false");
+      } catch (error) {
+        console.error("Close menu error:", error);
+      }
+    };
+
+    navLinks.querySelectorAll("a").forEach(link => {
+      link.addEventListener("click", closeMenu);
+    });
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape") closeMenu();
+    });
+  }
+} catch (error) {
+  console.error("Landing page initialization error:", error);
 }
-
-navLinks.querySelectorAll("a").forEach(link => {
-  link.addEventListener("click", closeMenu);
-});
-
-document.addEventListener("keydown", event => {
-  if (event.key === "Escape") closeMenu();
-});
 </script>
 
 <script type="module">
@@ -475,12 +491,20 @@ const firebaseConfig = {
   appId: "1:602064709374:web:e40c35e4fcb9bfd7a3e7af",
   measurementId: "G-ZF6GBMP2X9"
 };
-const app = initializeApp(firebaseConfig);
-onAuthStateChanged(getAuth(app), user => {
-  if (user) window.location.replace("app.html");
-}, error => {
-  console.error("Firebase auth state error:", error);
-});
+try {
+  const app = initializeApp(firebaseConfig);
+  onAuthStateChanged(getAuth(app), user => {
+    try {
+      if (user) window.location.replace("./app.html");
+    } catch (error) {
+      console.error("Authenticated redirect error:", error);
+    }
+  }, error => {
+    console.error("Firebase auth state error:", error);
+  });
+} catch (error) {
+  console.error("Firebase initialization error:", error);
+}
 </script>
 
 </body>
